@@ -156,7 +156,7 @@ extension X.API.Test.Unit {
 }
 
 extension X.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the root built over the served fake answers each call as the implementation does`() async throws {
         let x = X.API(sending: X.API.served(.holding(.invented, posts: [.invented(1)])))
 
@@ -176,7 +176,7 @@ extension X.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a call sent through the answer equals the implementation called directly`() async {
         let x = X.API.holding(.invented, posts: [.invented(1), .invented(2)])
         let uploads = Interface.Path<X.API, X.API>.root.appending(X.API.Structure.uploads.self)
@@ -187,7 +187,7 @@ extension X.API.Test.Integration {
         #expect(await X.API.Laws.answers(X.Posts.List.self, .init(X.Post.Page(user: X.User.invented.id, count: 1)), at: posts, as: x))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the walk over the list of posts reads every page`() async throws {
         let all = (1...5).map { X.Post.invented(Cardinal(UInt($0))) }
         let x = X.API(sending: X.API.served(.holding(.invented, posts: all)))
@@ -197,7 +197,7 @@ extension X.API.Test.Integration {
         #expect(posts == all)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the recording double of the root records each call as the root's call`() async throws {
         let recording = Interface.Recording<X.API.Call>()
         let x = X.API(answering: Interface.Recorded(X.API.holding(.invented, posts: []), in: recording))

@@ -22,7 +22,7 @@
     }
 
     extension X.Consent.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the account's client sends each call to X's origin with the access token as bearer`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = X.API.served(.holding(.invented, posts: []))
@@ -38,7 +38,7 @@
             #expect(request.headers[.authorization].first?.text == "Bearer access-1")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the app's client asks for a token with the app's id and secret as Basic`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = X.API.served(.holding(.invented, posts: []))
