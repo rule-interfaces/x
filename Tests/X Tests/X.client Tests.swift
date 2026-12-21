@@ -24,6 +24,7 @@
     extension X.Consent.Test.Integration {
         @Test(.timeLimit(.minutes(1)))
         func `the account's client sends each call to X's origin with the access token as bearer`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = X.API.served(.holding(.invented, posts: []))
             let network = HTTP.Client.answered { request in
@@ -40,6 +41,7 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `the app's client asks for a token with the app's id and secret as Basic`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = X.API.served(.holding(.invented, posts: []))
             let network = HTTP.Client.answered { request in
