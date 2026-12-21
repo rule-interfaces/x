@@ -1,4 +1,6 @@
 import Coder_Macros
+public import Email
+import Email_JSON
 public import IETF_RFC_3986
 public import JSON
 import JSON_IETF_RFC_3986
@@ -11,11 +13,11 @@ extension X {
         public var username: String
         public var name: String?
         @Named("confirmed_email")
-        public var email: String?
+        public var email: Email.Address?
         @Named("profile_image_url")
         public var picture: IETF.RFC.`3986`.URI?
 
-        public init(id: ID, username: String, name: String?, email: String? = nil, picture: IETF.RFC.`3986`.URI? = nil) {
+        public init(id: ID, username: String, name: String?, email: Email.Address? = nil, picture: IETF.RFC.`3986`.URI? = nil) {
             self.id = id
             self.username = username
             self.name = name

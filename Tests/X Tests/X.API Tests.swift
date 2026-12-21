@@ -1,4 +1,5 @@
 import Byte
+import Email
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
@@ -225,7 +226,7 @@ extension X.API.Test.Unit {
         let content = Array(text.utf8).map(Byte.init(bitPattern:))
         let user = try X.Data<X.User>.coder.parse(content.span).data
 
-        #expect(user.email == "ada@example.com")
+        #expect(user.email == (try Email.Address("ada@example.com")))
         #expect(user.picture?.description == "https://pbs.twimg.com/a.jpg")
     }
 }
