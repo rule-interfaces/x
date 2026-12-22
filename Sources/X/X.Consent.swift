@@ -13,7 +13,7 @@ extension X {
             state: IETF.RFC.`6749`.State,
             verifier: IETF.RFC.`7636`.Code.Verifier
         ) throws(IETF.RFC.`6749`.Error) {
-            self.request = try IETF.RFC.`6749`.Authorization.Request(
+            self.request = try IETF.RFC.`7636`.Authorization.request(
                 clientID: client,
                 redirectURI: redirect,
                 scope: scope,
