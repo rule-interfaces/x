@@ -36,7 +36,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2045", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-2046", branch: "main", traits: ["Coder"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2183", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6749", branch: "main"),
@@ -68,7 +67,6 @@ let package = Package(
                 .product(name: "Email", package: "email"),
                 .product(name: "Email JSON", package: "email"),
                 .product(name: "IETF RFC 2045", package: "ietf-rfc-2045"),
-                .product(name: "IETF RFC 2046", package: "ietf-rfc-2046"),
                 .product(name: "IETF RFC 2183", package: "ietf-rfc-2183"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 6749", package: "ietf-rfc-6749"),
@@ -85,7 +83,6 @@ let package = Package(
                 .target(name: "X"),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
-                .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 6749", package: "ietf-rfc-6749", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTPClient"])),
@@ -94,8 +91,7 @@ let package = Package(
         .target(
             name: "X Test Support",
             dependencies: [
-                .target(name: "X"),
-                .product(name: "Interface Test Support", package: "interface"),
+                .target(name: "X")
             ]
         ),
         .testTarget(
@@ -118,7 +114,6 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 6749", package: "ietf-rfc-6749"),
-                .product(name: "IETF RFC 7636", package: "ietf-rfc-7636"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
