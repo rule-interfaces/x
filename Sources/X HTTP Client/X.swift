@@ -7,7 +7,7 @@
     public import X
 
     extension X {
-        public static var origin: IETF.RFC.`3986`.URI { IETF.RFC.`3986`.URI(unchecked: "https://api.x.com") }
+        public static let origin: IETF.RFC.`3986`.URI = IETF.RFC.`3986`.URI(unchecked: "https://api.x.com")
 
         public static func client(
             access token: String,

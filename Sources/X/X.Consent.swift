@@ -25,7 +25,7 @@ extension X {
 }
 
 extension X.Consent {
-    public static var endpoint: IETF.RFC.`3986`.URI { IETF.RFC.`3986`.URI(unchecked: "https://x.com/i/oauth2/authorize") }
+    public static let endpoint: IETF.RFC.`3986`.URI = IETF.RFC.`3986`.URI(unchecked: "https://x.com/i/oauth2/authorize")
 
     public var address: IETF.RFC.`3986`.URI { request.uri(endpoint: Self.endpoint) }
 }
