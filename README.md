@@ -1,23 +1,129 @@
 # x
 
-Use this package when a program talks to X's API v2 and you want each call as one typed value. `X.API` is the root of the interfaces. Its children are `tokens` (`X.Tokens`: `create`), `users` (`X.Users`: `me`), `uploads` (`X.Uploads`: `initialize`, `append`, `finalize` and `status`) and `posts` (`X.Posts`: `create` and `list`). A call anywhere in X is one value, such as `.uploads(.status(id: id))`, and `X.API.router` prints it as a request and reads the request back. An account's calls go over `X.API(over: try X.client(access: token, over: transport))` from the product `X HTTP Client` with the trait `HTTPClient`; the token calls go over `X.Tokens(over: try X.client(app: password, over: transport))`, with the app's id and secret. `X.Consent` is the address where a person signs in with X: a value the package builds, not a call. Values have no `.API` level in their type paths: `X.Token`, `X.User`, `X.Upload`, `X.Post`, `X.Data`, `X.List`, `X.Failure`. `X Test Support` holds invented values, an implementation that holds an account and its posts in memory, the served fake and the laws as functions. The package follows stripe, the reference for a vendor's API.
+X's API v2 as one typed interface: each call is one value, printed as a request and read back.
 
-## What is written, and what follows
+Class: composition.
 
-- Per operation, the requirement in the `@Interface` protocol and one typed route, `static var route: HTTP.Route<Input>`, as an extension of the operation's symbol (`X.Uploads.Status`): a method, fixed segments, and one part per parameter in the order of the parameters.
-- Per type, its coder by the macros `@Coded` of json and `@Form` of form. An identifier is a `RawRepresentable` string, which gives it both coders.
-- Three parts that http-router has no part for: `X.Upload.Part.Multipart`, a part as `multipart/form-data` with ietf-rfc-7578; `X.Upload.Command.status`, the fixed pair `command=STATUS` of the query; and `X.Post.Page.Target`, the account's id in the path and the rest of a page in the query.
-- Once for the vendor, `X.Failure` as an `HTTP.Failure`: its refusal reads and writes X's error with the status. And `X.client(access:over:)` and `X.client(app:over:)`: the origin and the authorization.
-- Every other thing follows: each operation's reply from its output's JSON coder, the router of every call (`extension X.API: HTTP.Interface {}`), the client from a send function or a transport, `HTTP.answer(request, with: implementation)` for a server or a fake, the walk over `list`, and the test doubles of interface.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-interfaces/x", branch: "main")`
+- `.product(name: "X", package: "x")`
+- `.product(name: "X HTTP Client", package: "x")`
+- `.product(name: "X Test Support", package: "x")`
+
+## Products
+
+- `X` (library)
+- `X HTTP Client` (library)
+- `X Test Support` (library)
+
+## Traits
+
+- `HTTPClient`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### X
+
+- `X` (enum)
+- `X.API` (struct)
+- `X.API.Interface` (protocol)
+- `X.Consent` (struct)
+- `X.Cursor` (struct)
+- `X.Data` (struct)
+- `X.Error` (struct)
+- `X.Error.Problem` (struct)
+- `X.Failure` (enum)
+- `X.Failure.Refusal` (struct)
+- `X.Failure.Refusal.Body` (typealias)
+- `X.Failure.Refusal.Buffer` (typealias)
+- `X.Failure.Refusal.Failure` (typealias)
+- `X.Failure.Refusal.Input` (typealias)
+- `X.Failure.Refusal.Output` (typealias)
+- `X.List` (struct)
+- `X.Meta` (struct)
+- `X.Post` (struct)
+- `X.Post.Attachments` (struct)
+- `X.Post.Create` (struct)
+- `X.Post.Create.Media` (struct)
+- `X.Post.ID` (struct)
+- `X.Post.Page` (struct)
+- `X.Post.Page.Target` (struct)
+- `X.Post.Page.Target.Buffer` (typealias)
+- `X.Post.Page.Target.Failure` (typealias)
+- `X.Post.Page.Target.Input` (typealias)
+- `X.Post.Page.Target.Output` (typealias)
+- `X.Posts` (struct)
+- `X.Posts.Interface` (protocol)
+- `X.Token` (struct)
+- `X.Token.Grant` (enum)
+- `X.Token.Request` (struct)
+- `X.Tokens` (struct)
+- `X.Tokens.Interface` (protocol)
+- `X.Upload` (struct)
+- `X.Upload.Category` (enum)
+- `X.Upload.Command` (enum)
+- `X.Upload.Command.Buffer` (typealias)
+- `X.Upload.Command.Failure` (typealias)
+- `X.Upload.Command.Input` (typealias)
+- `X.Upload.Command.Output` (typealias)
+- `X.Upload.ID` (struct)
+- `X.Upload.Initialize` (struct)
+- `X.Upload.Key` (struct)
+- `X.Upload.Part` (struct)
+- `X.Upload.Part.Multipart` (struct)
+- `X.Upload.Part.Multipart.Buffer` (typealias)
+- `X.Upload.Part.Multipart.Failure` (typealias)
+- `X.Upload.Part.Multipart.Input` (typealias)
+- `X.Upload.Part.Multipart.Output` (typealias)
+- `X.Upload.Processing` (struct)
+- `X.Upload.Processing.Problem` (struct)
+- `X.Upload.Processing.Problem.Code` (struct)
+- `X.Upload.Processing.State` (enum)
+- `X.Uploads` (struct)
+- `X.Uploads.Interface` (protocol)
+- `X.User` (struct)
+- `X.User.ID` (struct)
+- `X.Users` (struct)
+- `X.Users.Interface` (protocol)
+
+### X_Test_Support
+
+- `X.API.Laws` (enum)
+
+## Operations
+
+### `X.Posts`
+
+- `create(_:)`: `POST /`
+- `list(_:)`: `GET /`
+
+### `X.Tokens`
+
+- `create(_:)`: `POST /`
+
+### `X.Uploads`
+
+- `initialize(_:)`: `POST /`
+- `append(id:_:)`: `POST /{id}`
+- `finalize(id:)`: `POST /{id}`
+- `status(id:)`: `GET /`
+
+### `X.Users`
+
+- `me()`: `GET /`
 
 ## Laws
 
-- `X.API.router` prints `tokens.create` as `POST /2/oauth2/token` with an `application/x-www-form-urlencoded` body (`grant_type`, then `code`, `redirect_uri` and `code_verifier`, or `refresh_token`), `users.me` as `GET /2/users/me?user.fields=confirmed_email,profile_image_url`, `uploads.initialize` as `POST /2/media/upload/initialize` with `media_type`, `total_bytes` and `media_category` as JSON, `uploads.append` as `POST /2/media/upload/{id}/append` with `segment_index` and the part's bytes as `media` in `multipart/form-data`, `uploads.finalize` as `POST /2/media/upload/{id}/finalize`, `uploads.status` as `GET /2/media/upload?command=STATUS&media_id={id}`, `posts.create` as `POST /2/tweets` with `text` and `media.media_ids` as JSON, and `posts.list` as `GET /2/users/{id}/tweets` with `start_time`, `max_results`, `pagination_token`, `tweet.fields` and `exclude` as the query. It reads each such request back as the same call. Each route has a test of its printed request.
-- A multipart part has a boundary that occurs in none of its content, chosen anew for each request; it is read back from the `Content-Type` field.
-- `X.Consent` writes `response_type`, `client_id`, `redirect_uri`, `scope` and `state`, then the PKCE challenge of the verifier with the method `S256`, after `https://x.com/i/oauth2/authorize`, with ietf-rfc-6749 and ietf-rfc-7636. Only `X.Token.Request.authorization(code:redirect:verifier:)` takes the verifier itself. X gives a new refresh token with every refresh, and the one it replaces is spent.
-- A response with a status from 400 to 599 is `X.Failure.refused` with X's error and the status: a problem's `title`, `detail` and `type`, an OAuth `error` and `error_description` (`reason`), or its `errors`. A refusal whose body is not JSON is `unreadable`. Any other response is the operation's output, read with its JSON coder; one the coder cannot read is `unreadable`. A send that throws is `unreachable`. Only a refusal can be written by an answer.
-- A single object comes in `X.Data`, as X sends it in `data`. `X.List` holds `data` and `meta`; a list without `data` is empty.
-- `X.List<X.Post>` is an `Interface.Page`: after a page whose `meta` has `next_token`, the next page is the same page with that cursor. `posts.walk(X.Posts.List.self, from: page, limit:)` reads the posts of every page in order.
-- `X.client(access:over:)` resolves each target against `https://api.x.com` and sets `Authorization: Bearer` and the token. `X.client(app:over:)` resolves against the same origin and sets `Authorization: Basic` with the app's id and secret, form-encoded as RFC 6749 section 2.3.1 gives. Each throws when its value cannot be a field value.
-- `X.Post.address` is the post's address on X, `https://x.com/i/status/{id}`, and `X.Post.media` the keys of its uploads, so a caller finds a post it made before.
-- In `X Test Support`, `X.API.served(_:)` is a function from a request to a response that answers with an implementation, `X.API.holding(_:posts:)` holds an account and its posts in memory, and `X.API.Laws.reads(_:)` and `X.API.Laws.answers(_:_:at:as:)` call http-router's laws `HTTP.Law.reads` and `HTTP.Law.answers` with X's root.
+- `X.API.Laws.answers(_:_:at:as:)`
+- `X.API.Laws.reads(_:)`
