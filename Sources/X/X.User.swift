@@ -8,7 +8,7 @@ public import JSON_Macros
 
 extension X {
     @Coded(nulls: .omitted)
-    @frozen public struct User: JSON.Coded, Hashable, Sendable, Identifiable {
+    @frozen public struct User: JSON.Coded, Hashable, Identifiable {
         public var id: ID
         public var username: String
         public var name: String?

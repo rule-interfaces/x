@@ -3,7 +3,7 @@ public import IETF_RFC_6749
 public import IETF_RFC_7636
 
 extension X {
-    @frozen public struct Consent: Hashable, Sendable {
+    @frozen public struct Consent: Hashable {
         public let request: IETF.RFC.`6749`.Authorization.Request
 
         public init(

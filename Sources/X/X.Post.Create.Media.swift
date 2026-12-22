@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X.Post.Create {
     @Coded
-    @frozen public struct Media: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Media: JSON.Coded, Hashable {
         @Named("media_ids")
         public var ids: [X.Upload.ID]
 

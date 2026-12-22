@@ -3,7 +3,7 @@ public import JSON_Macros
 
 extension X {
     @Coded(nulls: .omitted)
-    @frozen public struct Post: JSON.Coded, Hashable, Sendable, Identifiable {
+    @frozen public struct Post: JSON.Coded, Hashable, Identifiable {
         public var id: ID
         public var text: String
         public var attachments: Attachments?

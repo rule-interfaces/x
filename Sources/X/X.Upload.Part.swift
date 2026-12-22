@@ -1,7 +1,7 @@
 public import Byte
 
 extension X.Upload {
-    @frozen public struct Part: Hashable, Sendable {
+    @frozen public struct Part: Hashable {
         public var segment: Cardinal
         public var media: [Byte]
 

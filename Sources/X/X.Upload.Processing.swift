@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X.Upload {
     @Coded(nulls: .omitted)
-    @frozen public struct Processing: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Processing: JSON.Coded, Hashable {
         public var state: State
         @Named("check_after_secs")
         public var after: Cardinal?

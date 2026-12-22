@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X.Post {
     @Coded(nulls: .omitted)
-    @frozen public struct Attachments: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Attachments: JSON.Coded, Hashable {
         @Named("media_keys")
         @Absent([])
         public var keys: [X.Upload.Key]

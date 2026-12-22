@@ -1,5 +1,5 @@
 extension X.Post {
-    @frozen public struct Page: Hashable, Sendable {
+    @frozen public struct Page: Hashable {
         public var user: X.User.ID
         public var start: String?
         public var count: Cardinal?

@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X {
     @Coded(keys: .snake, nulls: .omitted)
-    @frozen public struct Meta: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Meta: JSON.Coded, Hashable {
         @Absent(0)
         public var resultCount: Cardinal
         @Named("next_token")

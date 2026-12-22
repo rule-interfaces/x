@@ -2,7 +2,7 @@ public import Form
 public import JSON
 
 extension X {
-    @frozen public struct Cursor: RawRepresentable, Hashable, Sendable {
+    @frozen public struct Cursor: RawRepresentable, Hashable {
         public let rawValue: String
 
         public init(rawValue: String) {

@@ -9,7 +9,7 @@ import IETF_RFC_7578
 public import IETF_RFC_9110
 
 extension X.Upload.Part {
-    @frozen public struct Multipart: Sendable {
+    @frozen public struct Multipart {
         public init() {}
     }
 }
@@ -55,3 +55,6 @@ extension X.Upload.Part.Multipart: Coding {
         )
     }
 }
+
+extension X.Upload.Part.Multipart: Swift.Equatable {}
+extension X.Upload.Part.Multipart: Swift.Hashable {}

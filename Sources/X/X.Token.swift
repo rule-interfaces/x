@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X {
     @Coded(nulls: .omitted)
-    @frozen public struct Token: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Token: JSON.Coded, Hashable {
         @Named("token_type")
         public var kind: String
         @Named("access_token")

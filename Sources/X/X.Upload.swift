@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X {
     @Coded(nulls: .omitted)
-    @frozen public struct Upload: JSON.Coded, Hashable, Sendable, Identifiable {
+    @frozen public struct Upload: JSON.Coded, Hashable, Identifiable {
         public var id: ID
         @Named("media_key")
         public var key: Key?

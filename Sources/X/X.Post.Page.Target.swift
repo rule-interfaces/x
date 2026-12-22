@@ -5,7 +5,7 @@ import HTTP_Router_Form
 public import IETF_RFC_9110
 
 extension X.Post.Page {
-    @frozen public struct Target: Sendable {
+    @frozen public struct Target {
         public init() {}
     }
 }
@@ -53,3 +53,6 @@ extension X.Post.Page.Target: Coding {
         )
     }
 }
+
+extension X.Post.Page.Target: Swift.Equatable {}
+extension X.Post.Page.Target: Swift.Hashable {}

@@ -3,7 +3,7 @@ public import JSON_Macros
 
 extension X.Error {
     @Coded(nulls: .omitted)
-    @frozen public struct Problem: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Problem: JSON.Coded, Hashable {
         public var title: String?
         public var detail: String?
         public var message: String?

@@ -4,7 +4,7 @@ public import Form_Macros
 
 extension X.Token {
     @Form
-    @frozen public struct Request: Form.Coded, Hashable, Sendable {
+    @frozen public struct Request: Form.Coded, Hashable {
         @Named("grant_type")
         public var grant: Grant
         public var code: String?

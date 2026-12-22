@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X {
     @Coded(nulls: .omitted)
-    @frozen public struct List<Item: JSON.Coded & Hashable & Sendable>: JSON.Coded, Hashable, Sendable {
+    @frozen public struct List<Item: JSON.Coded & Hashable & Sendable>: JSON.Coded, Hashable {
         @Absent([])
         public var data: [Item]
         public var meta: Meta?

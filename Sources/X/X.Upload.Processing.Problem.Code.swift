@@ -1,7 +1,7 @@
 public import JSON
 
 extension X.Upload.Processing.Problem {
-    @frozen public struct Code: RawRepresentable, Hashable, Sendable {
+    @frozen public struct Code: RawRepresentable, Hashable {
         public let rawValue: Int
 
         public init(rawValue: Int) {

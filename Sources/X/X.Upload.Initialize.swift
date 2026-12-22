@@ -4,7 +4,7 @@ public import JSON_Macros
 
 extension X.Upload {
     @Coded
-    @frozen public struct Initialize: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Initialize: JSON.Coded, Hashable {
         @Named("media_type")
         public var type: String
         @Named("total_bytes")

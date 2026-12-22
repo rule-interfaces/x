@@ -1,7 +1,7 @@
 public import JSON
 
 extension X.Upload.Processing {
-    @frozen public enum State: String, Hashable, Sendable, CaseIterable {
+    @frozen public enum State: String, Hashable, CaseIterable {
         case pending
         case progressing = "in_progress"
         case failed

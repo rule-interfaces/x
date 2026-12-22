@@ -4,7 +4,7 @@ public import HTTP_Router
 public import IETF_RFC_9110
 
 extension X.Upload {
-    @frozen public enum Command: String, Hashable, Sendable {
+    @frozen public enum Command: String, Hashable {
         case status = "STATUS"
     }
 }

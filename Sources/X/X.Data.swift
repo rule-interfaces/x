@@ -3,7 +3,7 @@ public import JSON_Macros
 
 extension X {
     @Coded
-    @frozen public struct Data<Value: JSON.Coded & Hashable & Sendable>: JSON.Coded, Hashable, Sendable {
+    @frozen public struct Data<Value: JSON.Coded & Hashable & Sendable>: JSON.Coded, Hashable {
         public var data: Value
 
         public init(data: Value) {
