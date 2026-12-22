@@ -31,7 +31,7 @@ extension X.Token.Request {
         redirect: IETF.RFC.`3986`.URI,
         verifier: IETF.RFC.`7636`.Code.Verifier
     ) -> Self {
-        Self(grant: .authorization, code: code, redirect: redirect, verifier: verifier.description, refresh: nil)
+        Self(grant: .authorization, code: code, redirect: redirect, verifier: verifier.parameters.first?.value, refresh: nil)
     }
 
     public static func refresh(_ token: String) -> Self {
