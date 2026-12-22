@@ -11,7 +11,13 @@
         @Test
         func `a client for an account holds the origin and the authorization it prepares with`() {
             let client = HTTP.Client.answered(by: { _ in IETF.RFC.`9110`.Message.Response(status: .ok) })
-            Self.record("X.client(access:over:)", expected: 5) { Benchmark.consume(try? X.client(access: "a", over: client)) }
+            Self.record("X.client(access:over:)", expected: 5) {
+                do {
+                    Benchmark.consume(try X.client(access: "a", over: client))
+                } catch {
+                    Issue.record("the counted call threw")
+                }
+            }
         }
     }
 #endif
