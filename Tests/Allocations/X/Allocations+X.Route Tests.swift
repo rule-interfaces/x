@@ -5,6 +5,19 @@
     import X
 
     extension Allocations {
+        // CEILING: An address holds its text and the parts of the URI read from it.
+        @Test
+        func `X.Post.address by hand`() {
+            let post = X.Post(id: "a", text: "a", attachments: nil)
+            Self.record("X.Post.address", expected: 3) { Benchmark.consume(post.address) }
+        }
+
+        // CEILING: A coder holds the closures it composes.
+        @Test
+        func `X.Post.Page.Target by hand`() {
+            Self.record("X.Post.Page.Target.body", expected: 3) { Benchmark.consume(X.Post.Page.Target().body) }
+        }
+
         @Test
         func `a Posts Create route allocates once plus once per literal path part`() {
             Self.record("X.Posts.Create.route", expected: 2) { Benchmark.consume(X.Posts.Create.route) }

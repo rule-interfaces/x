@@ -15,7 +15,7 @@
                 do {
                     Benchmark.consume(try X.client(access: "a", over: client))
                 } catch {
-                    Issue.record("the counted call threw")
+                    Issue.record(error)
                 }
             }
         }
