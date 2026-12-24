@@ -43,6 +43,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-7636", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6750", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -76,6 +77,7 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "JSON IETF RFC 3986", package: "json"),
                 .product(name: "Form IETF RFC 3986", package: "form"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
