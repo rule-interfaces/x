@@ -4,6 +4,7 @@
     import HTTP_Client_Interface
     import HTTP_Router
     import HTTP_Router_Interface
+    import HTTP_Router_Reply
     import IETF_RFC_9110
     import Testing
     import X
@@ -20,7 +21,7 @@
         @Test(.timeLimit(.minutes(1)))
         func `the account is read at users me with its fields joined by commas`() async throws {
             let wire = Wire(#"{"data":{"id":"7","username":"ada","name":"Ada","confirmed_email":"ada@example.com"}}"#)
-            let user = try await X.API(over: wire.client).users.me.get(.init(userFields: [.confirmedEmail, .profileImageUrl])).data
+            let user = try await X.API(over: wire.client).users.me.get(.init(userFields: [.confirmedEmail, .profileImageUrl])).body.data
 
             #expect(user?.confirmedEmail == "ada@example.com")
             #expect(wire.request?.method == .get)
@@ -32,7 +33,7 @@
             let wire = Wire(#"{"data":{"id":"77","media_key":"7_77"}}"#)
             let media = try await X.API(over: wire.client).media.upload.initialize
                 .create(.init(mediaCategory: .tweetVideo, mediaType: .videoMp4, totalBytes: 3))
-                .data
+                .body.data
 
             #expect(media?.mediaKey == "7_77")
             #expect(wire.request?.target.reference == "/2/media/upload/initialize")
@@ -51,7 +52,7 @@
         @Test(.timeLimit(.minutes(1)))
         func `the state of an upload is asked with the id and the command, and reads why X failed it`() async throws {
             let wire = Wire(#"{"data":{"id":"77","processing_info":{"state":"failed","error":{"code":1,"message":"Unsupported codec"}}}}"#)
-            let media = try await X.API(over: wire.client).media.upload.get(.init(mediaId: "77", command: "STATUS")).data
+            let media = try await X.API(over: wire.client).media.upload.get(.init(mediaId: "77", command: "STATUS")).body.data
 
             #expect(media?.processingInfo?.error?.message == "Unsupported codec")
             #expect(wire.request?.target.reference == "/2/media/upload?media_id=77&command=STATUS")
@@ -63,9 +64,9 @@
             let page = try await X.API(over: wire.client).users.tweets
                 .get(id: "7", .init(maxResults: 100, exclude: [.replies, .retweets], postFields: [.attachments]))
 
-            #expect(page.data?.first?.attachments?.mediaKeys == ["7_77"])
-            #expect(page.data?.first?.address?.value == "https://x.com/i/status/88")
-            #expect(page.meta?.nextToken == "n")
+            #expect(page.body.data?.first?.attachments?.mediaKeys == ["7_77"])
+            #expect(page.body.data?.first?.address?.value == "https://x.com/i/status/88")
+            #expect(page.body.meta?.nextToken == "n")
             #expect(wire.request?.target.reference == "/2/users/7/tweets?max_results=100&exclude=replies,retweets&post.fields=attachments")
         }
 

@@ -1,5 +1,7 @@
 {
   "namespace": "X",
+  "oneModule": true,
+  "omitted": ["Idempotency-Key"],
   "root": "/2",
   "operations": {
     "POST /2/chat/conversations/{id}/admins": "add",
