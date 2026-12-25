@@ -1,0 +1,17 @@
+public import JSON
+public import JSON_Macros
+
+extension X {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct GetAmplifyProgramPostsResponseData: Hashable, Sendable, JSON.Coded {
+        public var addedAt: String
+        public var postId: String
+        public var promotionEndsAt: String?
+
+        public init(addedAt: String, postId: String, promotionEndsAt: String? = nil) {
+            self.addedAt = addedAt
+            self.postId = postId
+            self.promotionEndsAt = promotionEndsAt
+        }
+    }
+}

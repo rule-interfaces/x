@@ -1,0 +1,78 @@
+public import HTTP
+public import HTTP_Router_Interface
+public import HTTP_Router_JSON
+import IETF_RFC_9110
+public import Interface
+public import JSON
+public import JSON_Macros
+
+extension X.API.Chat.Conversations.Messages {
+    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct Delete: Delete.Interface, Sendable {
+        public protocol Interface {
+            func create(id: String, _ request: X.API.Chat.Conversations.Messages.Delete.Request.Create) async throws(X.Failure) -> X.DeleteChatMessagesResponse
+        }
+    }
+}
+
+extension X.API.Chat.Conversations.Messages.Delete: HTTP.Interface {}
+
+extension X.API.Chat.Conversations.Messages.Delete.Create: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .post
+        "2/chat/conversations"
+        \.id
+        "messages/delete"
+        HTTP.Body.json(X.API.Chat.Conversations.Messages.Delete.Request.Create.self)
+    }
+}
+
+extension X.API.Chat.Conversations.Messages.Delete {
+    public enum Request {}
+}
+
+extension X.API.Chat.Conversations.Messages.Delete.Request {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Create: Hashable, Sendable, JSON.Coded {
+        public var actionSignatures: [X.DeleteChatMessagesActionSignatures]
+        public var deleteMessageAction: X.API.Chat.Conversations.Messages.Delete.Request.Create.DeleteMessageAction
+        public var sequenceIds: [String]
+        public var mediaHashKeys: [String]?
+
+        public init(
+            actionSignatures: [X.DeleteChatMessagesActionSignatures],
+            deleteMessageAction: X.API.Chat.Conversations.Messages.Delete.Request.Create.DeleteMessageAction,
+            sequenceIds: [String],
+            mediaHashKeys: [String]? = nil
+        ) {
+            self.actionSignatures = actionSignatures
+            self.deleteMessageAction = deleteMessageAction
+            self.sequenceIds = sequenceIds
+            self.mediaHashKeys = mediaHashKeys
+        }
+    }
+}
+
+extension X.API.Chat.Conversations.Messages.Delete.Request.Create {
+    public enum DeleteMessageAction: Hashable, Sendable, JSON.Coded, RawRepresentable {
+        case deleteForAll
+        case deleteForSelf
+        case other(String)
+        public init(rawValue: String) {
+            self =
+                switch rawValue {
+                case "delete_for_all": .deleteForAll
+                case "delete_for_self": .deleteForSelf
+                default: .other(rawValue)
+                }
+        }
+        public var rawValue: String {
+            switch self {
+            case .deleteForAll: "delete_for_all"
+            case .deleteForSelf: "delete_for_self"
+            case .other(let value): value
+            }
+        }
+    }
+}

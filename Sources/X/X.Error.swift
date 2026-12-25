@@ -11,6 +11,7 @@ extension X {
         public var detail: String?
         public var type: String?
         public var error: String?
+        public var message: String? = nil
         @Named("error_description")
         public var reason: String? = nil
         @Absent([])

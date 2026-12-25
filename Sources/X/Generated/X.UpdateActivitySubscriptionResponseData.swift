@@ -1,0 +1,15 @@
+public import JSON
+public import JSON_Macros
+
+extension X {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct UpdateActivitySubscriptionResponseData: Hashable, Sendable, JSON.Coded {
+        public var subscription: X.UpdateActivitySubscriptionResponseDataSubscription?
+        public var totalSubscriptions: Int64?
+
+        public init(subscription: X.UpdateActivitySubscriptionResponseDataSubscription? = nil, totalSubscriptions: Int64? = nil) {
+            self.subscription = subscription
+            self.totalSubscriptions = totalSubscriptions
+        }
+    }
+}

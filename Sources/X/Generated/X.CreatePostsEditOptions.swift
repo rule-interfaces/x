@@ -1,0 +1,13 @@
+public import JSON
+public import JSON_Macros
+
+extension X {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct CreatePostsEditOptions: Hashable, Sendable, JSON.Coded {
+        public var previousPostId: String
+
+        public init(previousPostId: String) {
+            self.previousPostId = previousPostId
+        }
+    }
+}

@@ -1,0 +1,71 @@
+{
+  "namespace": "X",
+  "root": "/2",
+  "operations": {
+    "POST /2/chat/conversations/{id}/admins": "add",
+    "POST /2/chat/conversations/{id}/invite": "create",
+    "POST /2/chat/conversations/{id}/join_requests": "accept",
+    "POST /2/chat/conversations/{id}/members": "add",
+    "POST /2/chat/conversations/{id}/messages": "send"
+  },
+  "corrections": {
+    "components": {
+      "schemas": {
+        "MediaUploadResponseDataProcessingInfo": {
+          "properties": {
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "FinalizeMediaUploadResponseDataProcessingInfo": {
+          "properties": {
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "GetMediaUploadStatusResponseDataProcessingInfo": {
+          "properties": {
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
