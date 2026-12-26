@@ -1,154 +1,65 @@
-public import Coder
 public import HTTP
 public import HTTP_Router_Reply
-public import IETF_RFC_3339
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.Path {
-    public struct Likes: Sendable {
-        let contract: X.API
-        public var compliance: X.Path.Likes.Compliance { .init(contract: contract) }
-        public var firehose: X.Path.Likes.Firehose { .init(contract: contract) }
-        public var sample10: X.Path.Likes.Sample10 { .init(contract: contract) }
+extension X.Path.Users {
+    public struct RepostsOfMe: Sendable {
+        package let contract: XContracts.API
+    }
+}
 
-        public struct Compliance: Sendable {
-            let contract: X.API
-            public var stream: X.Path.Likes.Compliance.Stream { .init(contract: contract) }
+extension X.Path.Users {
+    public var repostsOfMe: X.Path.Users.RepostsOfMe { .init(contract: contract) }
+}
 
-            public struct Stream: Sendable {
-                let contract: X.API
-                public func get(
-                    backfillMinutes: Int64? = nil,
-                    startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil
-                ) async throws(X.Failure) -> X.StreamLikesComplianceResponse {
-                    try await self.contract.likes.compliance.stream.get(X.API.Likes.Compliance.Stream.Request.GetQuery(backfillMinutes: backfillMinutes, startTime: startTime, endTime: endTime)).body
-                }
-                public func getReply(
-                    backfillMinutes: Int64? = nil,
-                    startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil
-                ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Likes.Compliance.Stream.Reply.GetHeaders, X.StreamLikesComplianceResponse> {
-                    try await self.contract.likes.compliance.stream.get(X.API.Likes.Compliance.Stream.Request.GetQuery(backfillMinutes: backfillMinutes, startTime: startTime, endTime: endTime))
-                }
-            }
-        }
+extension X.Path.Users.RepostsOfMe {
+    public func get(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        postFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> X.GetUsersRepostsOfMeResponse {
+        try await self.contract.users.repostsOfMe.get(
+            XContracts3.Users.RepostsOfMe.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        ).body
+    }
 
-        public struct Firehose: Sendable {
-            let contract: X.API
-            public var stream: X.Path.Likes.Firehose.Stream { .init(contract: contract) }
-
-            public struct Stream: Sendable {
-                let contract: X.API
-                public func get(
-                    partition: Int64,
-                    backfillMinutes: Int64? = nil,
-                    startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    likeWithTweetAuthorFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.LikeWithTweetAuthorFields>? = nil,
-                    expansions: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.Expansions>? = nil,
-                    mediaFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.MediaFields>? = nil,
-                    userFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.UserFields>? = nil,
-                    tweetFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.TweetFields>? = nil
-                ) async throws(X.Failure) -> X.StreamLikesFirehoseResponse {
-                    try await self.contract.likes.firehose.stream.get(
-                        X.API.Likes.Firehose.Stream.Request.GetQuery(
-                            partition: partition,
-                            backfillMinutes: backfillMinutes,
-                            startTime: startTime,
-                            endTime: endTime,
-                            likeWithTweetAuthorFields: likeWithTweetAuthorFields,
-                            expansions: expansions,
-                            mediaFields: mediaFields,
-                            userFields: userFields,
-                            tweetFields: tweetFields
-                        )
-                    ).body
-                }
-                public func getReply(
-                    partition: Int64,
-                    backfillMinutes: Int64? = nil,
-                    startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    likeWithTweetAuthorFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.LikeWithTweetAuthorFields>? = nil,
-                    expansions: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.Expansions>? = nil,
-                    mediaFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.MediaFields>? = nil,
-                    userFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.UserFields>? = nil,
-                    tweetFields: X.Joined<X.API.Likes.Firehose.Stream.Request.GetQuery.TweetFields>? = nil
-                ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Likes.Firehose.Stream.Reply.GetHeaders, X.StreamLikesFirehoseResponse> {
-                    try await self.contract.likes.firehose.stream.get(
-                        X.API.Likes.Firehose.Stream.Request.GetQuery(
-                            partition: partition,
-                            backfillMinutes: backfillMinutes,
-                            startTime: startTime,
-                            endTime: endTime,
-                            likeWithTweetAuthorFields: likeWithTweetAuthorFields,
-                            expansions: expansions,
-                            mediaFields: mediaFields,
-                            userFields: userFields,
-                            tweetFields: tweetFields
-                        )
-                    )
-                }
-            }
-        }
-
-        public struct Sample10: Sendable {
-            let contract: X.API
-            public var stream: X.Path.Likes.Sample10.Stream { .init(contract: contract) }
-
-            public struct Stream: Sendable {
-                let contract: X.API
-                public func get(
-                    partition: Int64,
-                    backfillMinutes: Int64? = nil,
-                    startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    likeWithTweetAuthorFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.LikeWithTweetAuthorFields>? = nil,
-                    expansions: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.Expansions>? = nil,
-                    mediaFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.MediaFields>? = nil,
-                    userFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.UserFields>? = nil,
-                    tweetFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.TweetFields>? = nil
-                ) async throws(X.Failure) -> X.StreamLikesSample10Response {
-                    try await self.contract.likes.sample10.stream.get(
-                        X.API.Likes.Sample10.Stream.Request.GetQuery(
-                            partition: partition,
-                            backfillMinutes: backfillMinutes,
-                            startTime: startTime,
-                            endTime: endTime,
-                            likeWithTweetAuthorFields: likeWithTweetAuthorFields,
-                            expansions: expansions,
-                            mediaFields: mediaFields,
-                            userFields: userFields,
-                            tweetFields: tweetFields
-                        )
-                    ).body
-                }
-                public func getReply(
-                    partition: Int64,
-                    backfillMinutes: Int64? = nil,
-                    startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
-                    likeWithTweetAuthorFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.LikeWithTweetAuthorFields>? = nil,
-                    expansions: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.Expansions>? = nil,
-                    mediaFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.MediaFields>? = nil,
-                    userFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.UserFields>? = nil,
-                    tweetFields: X.Joined<X.API.Likes.Sample10.Stream.Request.GetQuery.TweetFields>? = nil
-                ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Likes.Sample10.Stream.Reply.GetHeaders, X.StreamLikesSample10Response> {
-                    try await self.contract.likes.sample10.stream.get(
-                        X.API.Likes.Sample10.Stream.Request.GetQuery(
-                            partition: partition,
-                            backfillMinutes: backfillMinutes,
-                            startTime: startTime,
-                            endTime: endTime,
-                            likeWithTweetAuthorFields: likeWithTweetAuthorFields,
-                            expansions: expansions,
-                            mediaFields: mediaFields,
-                            userFields: userFields,
-                            tweetFields: tweetFields
-                        )
-                    )
-                }
-            }
-        }
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        postFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts3.Users.RepostsOfMe.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.RepostsOfMe.Reply.GetHeaders, X.GetUsersRepostsOfMeResponse> {
+        try await self.contract.users.repostsOfMe.get(
+            XContracts3.Users.RepostsOfMe.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        )
     }
 }

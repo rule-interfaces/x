@@ -1,78 +1,42 @@
-import Coder_Macros
 public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-import JSON
+public import X_Contracts_2
+public import X_Types
+public import X_Types_1
 
-extension X.API.Usage {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Credits: Credits.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(X.Failure) -> HTTP.Reply.Message<X.API.Usage.Credits.Reply.GetHeaders, X.GetUsageCreditsResponse>
-        }
+extension X.Path.Spaces.By {
+    public struct CreatorIds: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Usage.Credits: HTTP.Interface {}
-
-extension X.API.Usage.Credits.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/usage/credits"
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Usage.Credits.Reply.GetHeaders>, HTTP.Reply.JSON<X.GetUsageCreditsResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Usage.Credits.Reply.GetHeaders.self), HTTP.Reply.JSON(X.GetUsageCreditsResponse.coder)), or: X.Failure.refusal)
-    }
+extension X.Path.Spaces.By {
+    public var creatorIds: X.Path.Spaces.By.CreatorIds { .init(contract: contract) }
 }
 
-extension X.API.Usage.Credits {
-    public enum Reply {}
-}
+extension X.Path.Spaces.By.CreatorIds {
+    public func get(
+        userIds: X.Joined<String>,
+        spaceFields: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.SpaceFields>? = nil,
+        expansions: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.UserFields>? = nil,
+        topicFields: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.TopicFields>? = nil
+    ) async throws(X.Failure) -> X.GetSpacesByCreatorIdsResponse {
+        try await self.contract.spaces.by.creatorIds.get(
+            XContracts2.Spaces.By.CreatorIds.Request.GetQuery(userIds: userIds, spaceFields: spaceFields, expansions: expansions, userFields: userFields, topicFields: topicFields)
+        ).body
+    }
 
-extension X.API.Usage.Credits.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func getReply(
+        userIds: X.Joined<String>,
+        spaceFields: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.SpaceFields>? = nil,
+        expansions: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.UserFields>? = nil,
+        topicFields: X.Joined<XContracts2.Spaces.By.CreatorIds.Request.GetQuery.TopicFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.Spaces.By.CreatorIds.Reply.GetHeaders, X.GetSpacesByCreatorIdsResponse> {
+        try await self.contract.spaces.by.creatorIds.get(
+            XContracts2.Spaces.By.CreatorIds.Request.GetQuery(userIds: userIds, spaceFields: spaceFields, expansions: expansions, userFields: userFields, topicFields: topicFields)
+        )
     }
 }

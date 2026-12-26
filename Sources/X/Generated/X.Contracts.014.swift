@@ -1,424 +1,64 @@
-import Coder_Macros
 public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Broadcasts.Chat {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Mutes: Mutes.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: X.API.Broadcasts.Chat.Mutes.Request.GetQuery) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Broadcasts.Chat.Mutes.Reply.GetHeaders, X.GetChatMutedUsersResponse>
-            func create(
-                _ request: X.API.Broadcasts.Chat.Mutes.Request.CreateRequest
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Broadcasts.Chat.Mutes.Reply.CreateRequestHeaders, X.MuteChatUserResponse>
-            func delete(
-                userId: String,
-                _ query: X.API.Broadcasts.Chat.Mutes.Request.DeleteUserIdQuery
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Broadcasts.Chat.Mutes.Reply.DeleteUserIdHeaders, X.UnmuteChatUserResponse>
-            func create(
-                id: String,
-                _ request: X.API.Broadcasts.Chat.Mutes.Request.CreateId
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Broadcasts.Chat.Mutes.Reply.CreateIdHeaders, X.MuteBroadcastChatUserResponse>
-            func delete(id: String, userId: String) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Broadcasts.Chat.Mutes.Reply.DeleteIdHeaders, X.UnmuteBroadcastChatUserResponse>
-        }
+extension X.Path.Activity {
+    public struct Subscriptions: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Broadcasts.Chat.Mutes: HTTP.Interface {}
-
-extension X.API.Broadcasts.Chat.Mutes.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/broadcasts/chat/mutes"
-        HTTP.Query.form(X.API.Broadcasts.Chat.Mutes.Request.GetQuery.self)
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Broadcasts.Chat.Mutes.Reply.GetHeaders>, HTTP.Reply.JSON<X.GetChatMutedUsersResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Broadcasts.Chat.Mutes.Reply.GetHeaders.self), HTTP.Reply.JSON(X.GetChatMutedUsersResponse.coder)), or: X.Failure.refusal)
-    }
+extension X.Path.Activity {
+    public var subscriptions: X.Path.Activity.Subscriptions { .init(contract: contract) }
 }
 
-extension X.API.Broadcasts.Chat.Mutes.CreateRequest: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/broadcasts/chat/mutes"
-        HTTP.Body.json(X.API.Broadcasts.Chat.Mutes.Request.CreateRequest.self)
+extension X.Path.Activity.Subscriptions {
+    public func get(maxResults: Int32? = nil, paginationToken: String? = nil, userId: String? = nil) async throws(X.Failure) -> X.GetActivitySubscriptionsResponse {
+        try await self.contract.activity.subscriptions.get(XContracts1.Activity.Subscriptions.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken, userId: userId)).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Broadcasts.Chat.Mutes.Reply.CreateRequestHeaders>, HTTP.Reply.JSON<X.MuteChatUserResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Broadcasts.Chat.Mutes.Reply.CreateRequestHeaders.self), HTTP.Reply.JSON(X.MuteChatUserResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.DeleteUserId: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "2/broadcasts/chat/mutes"
-        \.userId
-        HTTP.Query.form(X.API.Broadcasts.Chat.Mutes.Request.DeleteUserIdQuery.self)
+    public func create(
+        eventType: String,
+        filter: X.CreateActivitySubscriptionFilter,
+        expiresAt: String? = nil,
+        tag: String? = nil,
+        webhookId: String? = nil
+    ) async throws(X.Failure) -> X.CreateActivitySubscriptionResponse {
+        try await self.contract.activity.subscriptions.create(
+            XContracts1.Activity.Subscriptions.Request.Create(eventType: eventType, filter: filter, expiresAt: expiresAt, tag: tag, webhookId: webhookId)
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Broadcasts.Chat.Mutes.Reply.DeleteUserIdHeaders>, HTTP.Reply.JSON<X.UnmuteChatUserResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Broadcasts.Chat.Mutes.Reply.DeleteUserIdHeaders.self), HTTP.Reply.JSON(X.UnmuteChatUserResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.CreateId: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/broadcasts"
-        \.id
-        "chat/mutes"
-        HTTP.Body.json(X.API.Broadcasts.Chat.Mutes.Request.CreateId.self)
+    public func delete(ids: X.Joined<String>) async throws(X.Failure) -> X.DeleteActivitySubscriptionsByIdsResponse {
+        try await self.contract.activity.subscriptions.delete(XContracts1.Activity.Subscriptions.Request.DeleteQuery(ids: ids)).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Broadcasts.Chat.Mutes.Reply.CreateIdHeaders>, HTTP.Reply.JSON<X.MuteBroadcastChatUserResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Broadcasts.Chat.Mutes.Reply.CreateIdHeaders.self), HTTP.Reply.JSON(X.MuteBroadcastChatUserResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.DeleteId: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "2/broadcasts"
-        \.id
-        "chat/mutes"
-        \.userId
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        userId: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Activity.Subscriptions.Reply.GetHeaders, X.GetActivitySubscriptionsResponse> {
+        try await self.contract.activity.subscriptions.get(XContracts1.Activity.Subscriptions.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken, userId: userId))
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Broadcasts.Chat.Mutes.Reply.DeleteIdHeaders>, HTTP.Reply.JSON<X.UnmuteBroadcastChatUserResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Broadcasts.Chat.Mutes.Reply.DeleteIdHeaders.self), HTTP.Reply.JSON(X.UnmuteBroadcastChatUserResponse.coder)), or: X.Failure.refusal)
+    public func createReply(
+        eventType: String,
+        filter: X.CreateActivitySubscriptionFilter,
+        expiresAt: String? = nil,
+        tag: String? = nil,
+        webhookId: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Activity.Subscriptions.Reply.CreateHeaders, X.CreateActivitySubscriptionResponse> {
+        try await self.contract.activity.subscriptions.create(
+            XContracts1.Activity.Subscriptions.Request.Create(eventType: eventType, filter: filter, expiresAt: expiresAt, tag: tag, webhookId: webhookId)
+        )
     }
-}
 
-extension X.API.Broadcasts.Chat.Mutes {
-    public enum Request {}
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var maxResults: Int64?
-        public var paginationToken: String?
-        @Named("broadcast_chat_mute.fields")
-        public var broadcastChatMuteFields: X.Joined<String>?
-        public var expansions: X.Joined<String>?
-        @Named("user.fields")
-        public var userFields: X.Joined<X.API.Broadcasts.Chat.Mutes.Request.GetQuery.UserFields>?
-
-        public init(
-            maxResults: Int64? = nil,
-            paginationToken: String? = nil,
-            broadcastChatMuteFields: X.Joined<String>? = nil,
-            expansions: X.Joined<String>? = nil,
-            userFields: X.Joined<X.API.Broadcasts.Chat.Mutes.Request.GetQuery.UserFields>? = nil
-        ) {
-            self.maxResults = maxResults
-            self.paginationToken = paginationToken
-            self.broadcastChatMuteFields = broadcastChatMuteFields
-            self.expansions = expansions
-            self.userFields = userFields
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct CreateRequest: Hashable, Sendable, JSON.Coded {
-        public var userId: String
-        public var broadcastId: String?
-        public var endAtMs: String?
-        public var hostId: String?
-        public var messageId: String?
-
-        public init(userId: String, broadcastId: String? = nil, endAtMs: String? = nil, hostId: String? = nil, messageId: String? = nil) {
-            self.userId = userId
-            self.broadcastId = broadcastId
-            self.endAtMs = endAtMs
-            self.hostId = hostId
-            self.messageId = messageId
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct DeleteUserIdQuery: Hashable, Sendable, Form.Coded {
-        public var broadcastId: String?
-        public var hostId: String?
-
-        public init(broadcastId: String? = nil, hostId: String? = nil) {
-            self.broadcastId = broadcastId
-            self.hostId = hostId
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct CreateId: Hashable, Sendable, JSON.Coded {
-        public var userId: String
-        public var endAtMs: String?
-        public var messageId: String?
-
-        public init(userId: String, endAtMs: String? = nil, messageId: String? = nil) {
-            self.userId = userId
-            self.endAtMs = endAtMs
-            self.messageId = messageId
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes {
-    public enum Reply {}
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Reply {
-    public struct CreateRequestHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Reply {
-    public struct DeleteUserIdHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Reply {
-    public struct CreateIdHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Reply {
-    public struct DeleteIdHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Broadcasts.Chat.Mutes.Request.GetQuery {
-    public enum UserFields: String, Hashable, Sendable, Form.Coded {
-        case activeFollowerCount = "active_follower_count"
-        case confirmedEmail = "confirmed_email"
-        case connectionStatus = "connection_status"
-        case createdAt = "created_at"
-        case description
-        case entities
-        case id
-        case isIdentityVerified = "is_identity_verified"
-        case location
-        case name
-        case orgOnly = "org_only"
-        case parody
-        case profileBannerUrl = "profile_banner_url"
-        case profileImageUrl = "profile_image_url"
-        case protected
-        case publicMetrics = "public_metrics"
-        case receivesYourChat = "receives_your_chat"
-        case receivesYourDm = "receives_your_dm"
-        case subscriberCount = "subscriber_count"
-        case subscribesToYou = "subscribes_to_you"
-        case subscription
-        case subscriptionType = "subscription_type"
-        case url
-        case username
-        case verified
-        case verifiedFollowersCount = "verified_followers_count"
-        case verifiedType = "verified_type"
-        case withheld
+    public func deleteReply(
+        ids: X.Joined<String>
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Activity.Subscriptions.Reply.DeleteQueryHeaders, X.DeleteActivitySubscriptionsByIdsResponse> {
+        try await self.contract.activity.subscriptions.delete(XContracts1.Activity.Subscriptions.Request.DeleteQuery(ids: ids))
     }
 }

@@ -1,117 +1,89 @@
-import Coder_Macros
+public import Coder
 public import Form
-public import Form_Macros
+import Form_IETF_RFC_3339
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import IETF_RFC_3339
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Chat.Conversations {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct ScreenCapture: ScreenCapture.Interface, Sendable {
-        public protocol Interface {
-            func replace(
-                id: String,
-                _ request: X.API.Chat.Conversations.ScreenCapture.Request.Replace
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Conversations.ScreenCapture.Reply.ReplaceHeaders, X.UpdateChatConversationScreenCaptureResponse>
-        }
+extension X.Path.Chat {
+    public struct Conversations: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Chat.Conversations.ScreenCapture: HTTP.Interface {}
+extension X.Path.Chat {
+    public var conversations: X.Path.Chat.Conversations { .init(contract: contract) }
+}
 
-extension X.API.Chat.Conversations.ScreenCapture.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "2/chat/conversations"
-        \.id
-        "screen_capture"
-        HTTP.Body.json(X.API.Chat.Conversations.ScreenCapture.Request.Replace.self)
+extension X.Path.Chat.Conversations {
+    public func get(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        unreadOnly: Bool? = nil,
+        type: XContracts1.Chat.Conversations.Request.GetQuery.TypeValue? = nil,
+        isArchived: Bool? = nil,
+        isMuted: Bool? = nil,
+        participantIds: X.Joined<String>? = nil,
+        participantQuery: String? = nil,
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        chatConversationFields: X.Joined<XContracts1.Chat.Conversations.Request.GetQuery.ChatConversationFields>? = nil,
+        expansions: X.Joined<XContracts1.Chat.Conversations.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts1.Chat.Conversations.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> X.GetChatConversationsResponse {
+        try await self.contract.chat.conversations.get(
+            XContracts1.Chat.Conversations.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                unreadOnly: unreadOnly,
+                type: type,
+                isArchived: isArchived,
+                isMuted: isMuted,
+                participantIds: participantIds,
+                participantQuery: participantQuery,
+                startTime: startTime,
+                endTime: endTime,
+                chatConversationFields: chatConversationFields,
+                expansions: expansions,
+                userFields: userFields
+            )
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Conversations.ScreenCapture.Reply.ReplaceHeaders>, HTTP.Reply.JSON<X.UpdateChatConversationScreenCaptureResponse.Codec>>,
-            X.Failure.Refusal
-        >
-    {
-        .init(
-            HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Conversations.ScreenCapture.Reply.ReplaceHeaders.self), HTTP.Reply.JSON(X.UpdateChatConversationScreenCaptureResponse.coder)),
-            or: X.Failure.refusal
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        unreadOnly: Bool? = nil,
+        type: XContracts1.Chat.Conversations.Request.GetQuery.TypeValue? = nil,
+        isArchived: Bool? = nil,
+        isMuted: Bool? = nil,
+        participantIds: X.Joined<String>? = nil,
+        participantQuery: String? = nil,
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        chatConversationFields: X.Joined<XContracts1.Chat.Conversations.Request.GetQuery.ChatConversationFields>? = nil,
+        expansions: X.Joined<XContracts1.Chat.Conversations.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts1.Chat.Conversations.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.GetQueryHeaders, X.GetChatConversationsResponse> {
+        try await self.contract.chat.conversations.get(
+            XContracts1.Chat.Conversations.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                unreadOnly: unreadOnly,
+                type: type,
+                isArchived: isArchived,
+                isMuted: isMuted,
+                participantIds: participantIds,
+                participantQuery: participantQuery,
+                startTime: startTime,
+                endTime: endTime,
+                chatConversationFields: chatConversationFields,
+                expansions: expansions,
+                userFields: userFields
+            )
         )
-    }
-}
-
-extension X.API.Chat.Conversations.ScreenCapture {
-    public enum Request {}
-}
-
-extension X.API.Chat.Conversations.ScreenCapture.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Replace: Hashable, Sendable, JSON.Coded {
-        public var blocking: Bool?
-        public var blockingActionSignatures: [X.UpdateChatConversationScreenCaptureBlockingActionSignatures]?
-        public var detection: Bool?
-        public var detectionActionSignatures: [X.UpdateChatConversationScreenCaptureDetectionActionSignatures]?
-
-        public init(
-            blocking: Bool? = nil,
-            blockingActionSignatures: [X.UpdateChatConversationScreenCaptureBlockingActionSignatures]? = nil,
-            detection: Bool? = nil,
-            detectionActionSignatures: [X.UpdateChatConversationScreenCaptureDetectionActionSignatures]? = nil
-        ) {
-            self.blocking = blocking
-            self.blockingActionSignatures = blockingActionSignatures
-            self.detection = detection
-            self.detectionActionSignatures = detectionActionSignatures
-        }
-    }
-}
-
-extension X.API.Chat.Conversations.ScreenCapture {
-    public enum Reply {}
-}
-
-extension X.API.Chat.Conversations.ScreenCapture.Reply {
-    public struct ReplaceHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
     }
 }

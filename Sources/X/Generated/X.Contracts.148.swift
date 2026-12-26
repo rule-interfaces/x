@@ -1,185 +1,68 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-import JSON
+public import X_Contracts_2
+public import X_Types
+public import X_Types_1
 
-extension X.API.Users {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct By: By.Interface, Sendable {
-        public protocol Interface {
-            var username: X.API.Users.By.Username { get }
-            func get(_ query: X.API.Users.By.Request.GetQuery) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.By.Reply.GetHeaders, X.GetUsersByUsernamesResponse>
-        }
+extension X.Path.Spaces.Item {
+    public struct Tweets: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API.Users.By: HTTP.Interface {}
+extension X.Path.Spaces.Item {
+    public var tweets: X.Path.Spaces.Item.Tweets { .init(contract: contract, id: id) }
+}
 
-extension X.API.Users.By.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/users/by"
-        HTTP.Query.form(X.API.Users.By.Request.GetQuery.self)
+extension X.Path.Spaces.Item.Tweets {
+    public func get(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        postFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> X.GetSpacesPostsResponse {
+        try await self.contract.spaces.tweets.get(
+            id: self.id,
+            XContracts2.Spaces.Tweets.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Users.By.Reply.GetHeaders>, HTTP.Reply.JSON<X.GetUsersByUsernamesResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Users.By.Reply.GetHeaders.self), HTTP.Reply.JSON(X.GetUsersByUsernamesResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Users.By {
-    public enum Request {}
-}
-
-extension X.API.Users.By.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var usernames: X.Joined<String>
-        @Named("user.fields")
-        public var userFields: X.Joined<X.API.Users.By.Request.GetQuery.UserFields>?
-        public var expansions: X.Joined<X.API.Users.By.Request.GetQuery.Expansions>?
-        @Named("post.fields")
-        public var postFields: X.Joined<X.API.Users.By.Request.GetQuery.PostFields>?
-
-        public init(
-            usernames: X.Joined<String>,
-            userFields: X.Joined<X.API.Users.By.Request.GetQuery.UserFields>? = nil,
-            expansions: X.Joined<X.API.Users.By.Request.GetQuery.Expansions>? = nil,
-            postFields: X.Joined<X.API.Users.By.Request.GetQuery.PostFields>? = nil
-        ) {
-            self.usernames = usernames
-            self.userFields = userFields
-            self.expansions = expansions
-            self.postFields = postFields
-        }
-    }
-}
-
-extension X.API.Users.By {
-    public enum Reply {}
-}
-
-extension X.API.Users.By.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Users.By.Request.GetQuery {
-    public enum UserFields: String, Hashable, Sendable, Form.Coded {
-        case activeFollowerCount = "active_follower_count"
-        case confirmedEmail = "confirmed_email"
-        case connectionStatus = "connection_status"
-        case createdAt = "created_at"
-        case description
-        case entities
-        case id
-        case isIdentityVerified = "is_identity_verified"
-        case location
-        case name
-        case orgOnly = "org_only"
-        case parody
-        case profileBannerUrl = "profile_banner_url"
-        case profileImageUrl = "profile_image_url"
-        case protected
-        case publicMetrics = "public_metrics"
-        case receivesYourChat = "receives_your_chat"
-        case receivesYourDm = "receives_your_dm"
-        case subscriberCount = "subscriber_count"
-        case subscribesToYou = "subscribes_to_you"
-        case subscription
-        case subscriptionType = "subscription_type"
-        case url
-        case username
-        case verified
-        case verifiedFollowersCount = "verified_followers_count"
-        case verifiedType = "verified_type"
-        case withheld
-    }
-}
-
-extension X.API.Users.By.Request.GetQuery {
-    public enum Expansions: String, Hashable, Sendable, Form.Coded {
-        case affiliation
-        case mostRecentPostId = "most_recent_post_id"
-        case pinnedPostId = "pinned_post_id"
-    }
-}
-
-extension X.API.Users.By.Request.GetQuery {
-    public enum PostFields: String, Hashable, Sendable, Form.Coded {
-        case article
-        case articleTitle = "article_title"
-        case attachments
-        case cardUri = "card_uri"
-        case communityId = "community_id"
-        case contextAnnotations = "context_annotations"
-        case conversationId = "conversation_id"
-        case createdAt = "created_at"
-        case displayTextRange = "display_text_range"
-        case editControls = "edit_controls"
-        case entities
-        case geo
-        case id
-        case lang
-        case matchedMediaNotes = "matched_media_notes"
-        case mediaMetadata = "media_metadata"
-        case nonPublicMetrics = "non_public_metrics"
-        case notePost = "note_post"
-        case noteRequestSuggestions = "note_request_suggestions"
-        case organicMetrics = "organic_metrics"
-        case paidPartnership = "paid_partnership"
-        case possiblySensitive = "possibly_sensitive"
-        case promotedMetrics = "promoted_metrics"
-        case publicMetrics = "public_metrics"
-        case replySettings = "reply_settings"
-        case scopes
-        case source
-        case suggestedSourceLinks = "suggested_source_links"
-        case suggestedSourceLinksWithCounts = "suggested_source_links_with_counts"
-        case text
-        case withheld
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        postFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts2.Spaces.Tweets.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.Spaces.Tweets.Reply.GetHeaders, X.GetSpacesPostsResponse> {
+        try await self.contract.spaces.tweets.get(
+            id: self.id,
+            XContracts2.Spaces.Tweets.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        )
     }
 }

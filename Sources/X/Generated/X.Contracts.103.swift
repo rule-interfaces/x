@@ -1,14 +1,28 @@
 public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import HTTP_Router_Reply
+public import X_Contracts_2
+public import X_Types
+public import X_Types_1
 
-extension X.API.Spaces {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct By: By.Interface, Sendable {
-        public protocol Interface {
-            var creatorIds: X.API.Spaces.By.CreatorIds { get }
-        }
+extension X.Path {
+    public struct Lists: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Spaces.By: HTTP.Interface {}
+extension X.Path {
+    public var lists: X.Path.Lists { .init(contract: contract) }
+}
+
+extension X.Path.Lists {
+    public func create(_ headers: XContracts2.Lists.Request.CreateHeaders, _ request: XContracts2.Lists.Request.Create) async throws(X.Failure) -> X.CreateListsResponse {
+        try await self.contract.lists.create(headers, request).body
+    }
+
+    public func createReply(
+        _ headers: XContracts2.Lists.Request.CreateHeaders,
+        _ request: XContracts2.Lists.Request.Create
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.Lists.Reply.CreateHeaders, X.CreateListsResponse> {
+        try await self.contract.lists.create(headers, request)
+    }
+}

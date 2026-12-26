@@ -1,21 +1,25 @@
 public import HTTP
 public import HTTP_Router_Reply
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.Path {
-    public struct Tweet: Sendable {
-        let contract: X.API
-        let tweetId: String
-        public var hidden: X.Path.Tweet.Hidden { .init(contract: contract, tweetId: tweetId) }
+extension X.Path.Users.Item.Likes {
+    public struct Item: Sendable {
+        package let contract: XContracts.API
+        package let id: String
+        package let tweetId: String
+    }
+}
 
-        public struct Hidden: Sendable {
-            let contract: X.API
-            let tweetId: String
-            public func replace(hidden: Bool) async throws(X.Failure) -> X.HidePostsReplyResponse {
-                try await self.contract.tweets.hidden.replace(tweetId: self.tweetId, X.API.Tweets.Hidden.Request.Replace(hidden: hidden)).body
-            }
-            public func replaceReply(hidden: Bool) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Tweets.Hidden.Reply.ReplaceHeaders, X.HidePostsReplyResponse> {
-                try await self.contract.tweets.hidden.replace(tweetId: self.tweetId, X.API.Tweets.Hidden.Request.Replace(hidden: hidden))
-            }
-        }
+extension X.Path.Users.Item.Likes {
+    public func callAsFunction(_ tweetId: String) -> X.Path.Users.Item.Likes.Item { .init(contract: contract, id: id, tweetId: tweetId) }
+}
+
+extension X.Path.Users.Item.Likes.Item {
+    public func delete() async throws(X.Failure) -> X.UnlikePostResponse { try await self.contract.users.likes.delete(id: self.id, tweetId: self.tweetId).body }
+
+    public func deleteReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.Likes.Reply.DeleteHeaders, X.UnlikePostResponse> {
+        try await self.contract.users.likes.delete(id: self.id, tweetId: self.tweetId)
     }
 }

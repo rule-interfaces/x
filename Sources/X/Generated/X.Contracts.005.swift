@@ -1,37 +1,23 @@
 public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import HTTP_Router_Reply
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.AccountActivity.Webhooks {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Subscriptions: Subscriptions.Interface, Sendable {
-        public protocol Interface {
-            var all: X.API.AccountActivity.Webhooks.Subscriptions.All { get }
-        }
+extension X.Path.AccountActivity.Subscriptions {
+    public struct Count: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.AccountActivity.Webhooks.Subscriptions: HTTP.Interface {}
-
-extension X.API.AccountActivity {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Webhooks: Webhooks.Interface, Sendable {
-        public protocol Interface {
-            var subscriptions: X.API.AccountActivity.Webhooks.Subscriptions { get }
-        }
-    }
+extension X.Path.AccountActivity.Subscriptions {
+    public var count: X.Path.AccountActivity.Subscriptions.Count { .init(contract: contract) }
 }
 
-extension X.API.AccountActivity.Webhooks: HTTP.Interface {}
+extension X.Path.AccountActivity.Subscriptions.Count {
+    public func get() async throws(X.Failure) -> X.GetAccountActivitySubscriptionCountResponse { try await self.contract.accountActivity.subscriptions.count.get().body }
 
-extension X.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct AccountActivity: AccountActivity.Interface, Sendable {
-        public protocol Interface {
-            var subscriptions: X.API.AccountActivity.Subscriptions { get }
-            var webhooks: X.API.AccountActivity.Webhooks { get }
-        }
+    public func getReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.AccountActivity.Subscriptions.Count.Reply.GetHeaders, X.GetAccountActivitySubscriptionCountResponse> {
+        try await self.contract.accountActivity.subscriptions.count.get()
     }
 }
-
-extension X.API.AccountActivity: HTTP.Interface {}

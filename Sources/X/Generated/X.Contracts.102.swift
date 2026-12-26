@@ -1,181 +1,72 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
+public import Coder
+import Form_IETF_RFC_3339
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-import JSON
+public import IETF_RFC_3339
+public import X_Contracts_2
+public import X_Types
+public import X_Types_1
 
-extension X.API.Spaces.By {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct CreatorIds: CreatorIds.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: X.API.Spaces.By.CreatorIds.Request.GetQuery) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Spaces.By.CreatorIds.Reply.GetHeaders, X.GetSpacesByCreatorIdsResponse>
-        }
+extension X.Path.Likes.Sample10 {
+    public struct Stream: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Spaces.By.CreatorIds: HTTP.Interface {}
+extension X.Path.Likes.Sample10 {
+    public var stream: X.Path.Likes.Sample10.Stream { .init(contract: contract) }
+}
 
-extension X.API.Spaces.By.CreatorIds.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/spaces/by/creator_ids"
-        HTTP.Query.form(X.API.Spaces.By.CreatorIds.Request.GetQuery.self)
+extension X.Path.Likes.Sample10.Stream {
+    public func get(
+        partition: Int32,
+        backfillMinutes: Int32? = nil,
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        likeWithTweetAuthorFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.LikeWithTweetAuthorFields>? = nil,
+        expansions: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.Expansions>? = nil,
+        mediaFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.MediaFields>? = nil,
+        userFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.UserFields>? = nil,
+        tweetFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.TweetFields>? = nil
+    ) async throws(X.Failure) -> X.StreamLikesSample10Response {
+        try await self.contract.likes.sample10.stream.get(
+            XContracts2.Likes.Sample10.Stream.Request.GetQuery(
+                partition: partition,
+                backfillMinutes: backfillMinutes,
+                startTime: startTime,
+                endTime: endTime,
+                likeWithTweetAuthorFields: likeWithTweetAuthorFields,
+                expansions: expansions,
+                mediaFields: mediaFields,
+                userFields: userFields,
+                tweetFields: tweetFields
+            )
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Spaces.By.CreatorIds.Reply.GetHeaders>, HTTP.Reply.JSON<X.GetSpacesByCreatorIdsResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Spaces.By.CreatorIds.Reply.GetHeaders.self), HTTP.Reply.JSON(X.GetSpacesByCreatorIdsResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Spaces.By.CreatorIds {
-    public enum Request {}
-}
-
-extension X.API.Spaces.By.CreatorIds.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var userIds: X.Joined<String>
-        @Named("space.fields")
-        public var spaceFields: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.SpaceFields>?
-        public var expansions: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.Expansions>?
-        @Named("user.fields")
-        public var userFields: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.UserFields>?
-        @Named("topic.fields")
-        public var topicFields: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.TopicFields>?
-
-        public init(
-            userIds: X.Joined<String>,
-            spaceFields: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.SpaceFields>? = nil,
-            expansions: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.Expansions>? = nil,
-            userFields: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.UserFields>? = nil,
-            topicFields: X.Joined<X.API.Spaces.By.CreatorIds.Request.GetQuery.TopicFields>? = nil
-        ) {
-            self.userIds = userIds
-            self.spaceFields = spaceFields
-            self.expansions = expansions
-            self.userFields = userFields
-            self.topicFields = topicFields
-        }
-    }
-}
-
-extension X.API.Spaces.By.CreatorIds {
-    public enum Reply {}
-}
-
-extension X.API.Spaces.By.CreatorIds.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Spaces.By.CreatorIds.Request.GetQuery {
-    public enum SpaceFields: String, Hashable, Sendable, Form.Coded {
-        case createdAt = "created_at"
-        case endedAt = "ended_at"
-        case id
-        case isTicketed = "is_ticketed"
-        case lang
-        case participantCount = "participant_count"
-        case scheduledStart = "scheduled_start"
-        case startedAt = "started_at"
-        case state
-        case subscriberCount = "subscriber_count"
-        case title
-        case updatedAt = "updated_at"
-    }
-}
-
-extension X.API.Spaces.By.CreatorIds.Request.GetQuery {
-    public enum Expansions: String, Hashable, Sendable, Form.Coded {
-        case creatorId = "creator_id"
-        case hostIds = "host_ids"
-        case invitedUserIds = "invited_user_ids"
-        case speakerIds = "speaker_ids"
-        case topicIds = "topic_ids"
-    }
-}
-
-extension X.API.Spaces.By.CreatorIds.Request.GetQuery {
-    public enum UserFields: String, Hashable, Sendable, Form.Coded {
-        case activeFollowerCount = "active_follower_count"
-        case confirmedEmail = "confirmed_email"
-        case connectionStatus = "connection_status"
-        case createdAt = "created_at"
-        case description
-        case entities
-        case id
-        case isIdentityVerified = "is_identity_verified"
-        case location
-        case name
-        case orgOnly = "org_only"
-        case parody
-        case profileBannerUrl = "profile_banner_url"
-        case profileImageUrl = "profile_image_url"
-        case protected
-        case publicMetrics = "public_metrics"
-        case receivesYourChat = "receives_your_chat"
-        case receivesYourDm = "receives_your_dm"
-        case subscriberCount = "subscriber_count"
-        case subscribesToYou = "subscribes_to_you"
-        case subscription
-        case subscriptionType = "subscription_type"
-        case url
-        case username
-        case verified
-        case verifiedFollowersCount = "verified_followers_count"
-        case verifiedType = "verified_type"
-        case withheld
-    }
-}
-
-extension X.API.Spaces.By.CreatorIds.Request.GetQuery {
-    public enum TopicFields: String, Hashable, Sendable, Form.Coded {
-        case description
-        case id
-        case name
+    public func getReply(
+        partition: Int32,
+        backfillMinutes: Int32? = nil,
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        likeWithTweetAuthorFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.LikeWithTweetAuthorFields>? = nil,
+        expansions: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.Expansions>? = nil,
+        mediaFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.MediaFields>? = nil,
+        userFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.UserFields>? = nil,
+        tweetFields: X.Joined<XContracts2.Likes.Sample10.Stream.Request.GetQuery.TweetFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.Likes.Sample10.Stream.Reply.GetHeaders, X.StreamLikesSample10Response> {
+        try await self.contract.likes.sample10.stream.get(
+            XContracts2.Likes.Sample10.Stream.Request.GetQuery(
+                partition: partition,
+                backfillMinutes: backfillMinutes,
+                startTime: startTime,
+                endTime: endTime,
+                likeWithTweetAuthorFields: likeWithTweetAuthorFields,
+                expansions: expansions,
+                mediaFields: mediaFields,
+                userFields: userFields,
+                tweetFields: tweetFields
+            )
+        )
     }
 }

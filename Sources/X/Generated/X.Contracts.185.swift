@@ -1,41 +1,68 @@
 public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import HTTP_Router_Reply
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct API: API.Interface, Sendable {
-        public protocol Interface {
-            var account: X.API.Account { get }
-            var accountActivity: X.API.AccountActivity { get }
-            var activity: X.API.Activity { get }
-            var articles: X.API.Articles { get }
-            var bots: X.API.Bots { get }
-            var broadcasts: X.API.Broadcasts { get }
-            var calls: X.API.Calls { get }
-            var chat: X.API.Chat { get }
-            var communities: X.API.Communities { get }
-            var compliance: X.API.Compliance { get }
-            var connections: X.API.Connections { get }
-            var dmConversations: X.API.DmConversations { get }
-            var dmEvents: X.API.DmEvents { get }
-            var likes: X.API.Likes { get }
-            var lists: X.API.Lists { get }
-            var media: X.API.Media { get }
-            var news: X.API.News { get }
-            var notes: X.API.Notes { get }
-            var openapiJson: X.API.OpenapiJson { get }
-            var posts: X.API.Posts { get }
-            var region: X.API.Region { get }
-            var sources: X.API.Sources { get }
-            var spaces: X.API.Spaces { get }
-            var trends: X.API.Trends { get }
-            var tweets: X.API.Tweets { get }
-            var usage: X.API.Usage { get }
-            var users: X.API.Users { get }
-            var webhooks: X.API.Webhooks { get }
-        }
+extension X.Path.Tweets.Item {
+    public struct Retweets: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API: HTTP.Interface {}
+extension X.Path.Tweets.Item {
+    public var retweets: X.Path.Tweets.Item.Retweets { .init(contract: contract, id: id) }
+}
+
+extension X.Path.Tweets.Item.Retweets {
+    public func get(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        postFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> X.GetPostsRepostsResponse {
+        try await self.contract.tweets.retweets.get(
+            id: self.id,
+            XContracts3.Tweets.Retweets.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        ).body
+    }
+
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        postFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts3.Tweets.Retweets.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Tweets.Retweets.Reply.GetHeaders, X.GetPostsRepostsResponse> {
+        try await self.contract.tweets.retweets.get(
+            id: self.id,
+            XContracts3.Tweets.Retweets.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        )
+    }
+}

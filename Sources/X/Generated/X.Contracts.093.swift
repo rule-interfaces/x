@@ -1,115 +1,69 @@
-import Coder_Macros
 public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-import JSON
+public import X_Contracts_2
+public import X_Types
+public import X_Types_1
 
-extension X.API.Notes.Search {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct NotesWritten: NotesWritten.Interface, Sendable {
-        public protocol Interface {
-            func get(
-                _ query: X.API.Notes.Search.NotesWritten.Request.GetQuery
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Notes.Search.NotesWritten.Reply.GetHeaders, X.SearchCommunityNotesWrittenResponse>
-        }
+extension X.Path.DmConversations.Participant {
+    public struct DmEvents: Sendable {
+        package let contract: XContracts.API
+        package let participantId: String
     }
 }
 
-extension X.API.Notes.Search.NotesWritten: HTTP.Interface {}
+extension X.Path.DmConversations.Participant {
+    public var dmEvents: X.Path.DmConversations.Participant.DmEvents { .init(contract: contract, participantId: participantId) }
+}
 
-extension X.API.Notes.Search.NotesWritten.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/notes/search/notes_written"
-        HTTP.Query.form(X.API.Notes.Search.NotesWritten.Request.GetQuery.self)
+extension X.Path.DmConversations.Participant.DmEvents {
+    public func get(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        eventTypes: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.EventTypes>? = nil,
+        dmEventFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.DmEventFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.UserFields>? = nil,
+        postFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.PostFields>? = nil,
+        mediaFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.MediaFields>? = nil
+    ) async throws(X.Failure) -> X.GetDirectMessagesEventsByParticipantIdResponse {
+        try await self.contract.dmConversations.with.dmEvents.get(
+            participantId: self.participantId,
+            XContracts2.DmConversations.With.DmEvents.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                eventTypes: eventTypes,
+                dmEventFields: dmEventFields,
+                expansions: expansions,
+                userFields: userFields,
+                postFields: postFields,
+                mediaFields: mediaFields
+            )
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Notes.Search.NotesWritten.Reply.GetHeaders>, HTTP.Reply.JSON<X.SearchCommunityNotesWrittenResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Notes.Search.NotesWritten.Reply.GetHeaders.self), HTTP.Reply.JSON(X.SearchCommunityNotesWrittenResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Notes.Search.NotesWritten {
-    public enum Request {}
-}
-
-extension X.API.Notes.Search.NotesWritten.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var testMode: Bool
-        public var maxResults: Int64?
-        public var paginationToken: String?
-        @Named("note.fields")
-        public var noteFields: X.Joined<X.API.Notes.Search.NotesWritten.Request.GetQuery.NoteFields>?
-
-        public init(testMode: Bool, maxResults: Int64? = nil, paginationToken: String? = nil, noteFields: X.Joined<X.API.Notes.Search.NotesWritten.Request.GetQuery.NoteFields>? = nil) {
-            self.testMode = testMode
-            self.maxResults = maxResults
-            self.paginationToken = paginationToken
-            self.noteFields = noteFields
-        }
-    }
-}
-
-extension X.API.Notes.Search.NotesWritten {
-    public enum Reply {}
-}
-
-extension X.API.Notes.Search.NotesWritten.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Notes.Search.NotesWritten.Request.GetQuery {
-    public enum NoteFields: String, Hashable, Sendable, Form.Coded {
-        case id
-        case info
-        case scoringStatus = "scoring_status"
-        case status
-        case testResult = "test_result"
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        eventTypes: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.EventTypes>? = nil,
+        dmEventFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.DmEventFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.UserFields>? = nil,
+        postFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.PostFields>? = nil,
+        mediaFields: X.Joined<XContracts2.DmConversations.With.DmEvents.Request.GetQuery.MediaFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.DmConversations.With.DmEvents.Reply.GetHeaders, X.GetDirectMessagesEventsByParticipantIdResponse> {
+        try await self.contract.dmConversations.with.dmEvents.get(
+            participantId: self.participantId,
+            XContracts2.DmConversations.With.DmEvents.Request.GetQuery(
+                maxResults: maxResults,
+                paginationToken: paginationToken,
+                eventTypes: eventTypes,
+                dmEventFields: dmEventFields,
+                expansions: expansions,
+                userFields: userFields,
+                postFields: postFields,
+                mediaFields: mediaFields
+            )
+        )
     }
 }

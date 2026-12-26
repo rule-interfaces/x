@@ -1,37 +1,36 @@
-public import Form
 public import HTTP
 public import HTTP_Router_Reply
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.Path {
-    public struct News: Sendable {
-        let contract: X.API
-        public var search: X.Path.News.Search { .init(contract: contract) }
-        public func callAsFunction(_ id: String) -> X.Path.News.Item { .init(contract: contract, id: id) }
+extension X.Path.Users.Item {
+    public struct PublicKeys: Sendable {
+        package let contract: XContracts.API
+        package let id: String
+    }
+}
 
-        public struct Search: Sendable {
-            let contract: X.API
-            public func get(query: String, maxResults: Int64? = nil, maxAgeHours: Int64? = nil, newsFields: X.Joined<String>? = nil) async throws(X.Failure) -> X.SearchNewsResponse {
-                try await self.contract.news.search.get(X.API.News.Search.Request.GetQuery(query: query, maxResults: maxResults, maxAgeHours: maxAgeHours, newsFields: newsFields)).body
-            }
-            public func getReply(
-                query: String,
-                maxResults: Int64? = nil,
-                maxAgeHours: Int64? = nil,
-                newsFields: X.Joined<String>? = nil
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.News.Search.Reply.GetHeaders, X.SearchNewsResponse> {
-                try await self.contract.news.search.get(X.API.News.Search.Request.GetQuery(query: query, maxResults: maxResults, maxAgeHours: maxAgeHours, newsFields: newsFields))
-            }
-        }
+extension X.Path.Users.Item {
+    public var publicKeys: X.Path.Users.Item.PublicKeys { .init(contract: contract, id: id) }
+}
 
-        public struct Item: Sendable {
-            let contract: X.API
-            let id: String
-            public func get(newsFields: X.Joined<String>? = nil) async throws(X.Failure) -> X.GetNewsResponse {
-                try await self.contract.news.get(id: self.id, X.API.News.Request.GetQuery(newsFields: newsFields)).body
-            }
-            public func getReply(newsFields: X.Joined<String>? = nil) async throws(X.Failure) -> HTTP.Reply.Message<X.API.News.Reply.GetHeaders, X.GetNewsResponse> {
-                try await self.contract.news.get(id: self.id, X.API.News.Request.GetQuery(newsFields: newsFields))
-            }
-        }
+extension X.Path.Users.Item.PublicKeys {
+    public func get(publicKeyFields: X.Joined<XContracts3.Users.PublicKeys.Request.GetIdQuery.PublicKeyFields>? = nil) async throws(X.Failure) -> X.GetUsersPublicKeyResponse {
+        try await self.contract.users.publicKeys.get(id: self.id, XContracts3.Users.PublicKeys.Request.GetIdQuery(publicKeyFields: publicKeyFields)).body
+    }
+
+    public func create(publicKey: X.AddUserPublicKeyPublicKey) async throws(X.Failure) -> X.AddUserPublicKeyResponse {
+        try await self.contract.users.publicKeys.create(id: self.id, XContracts3.Users.PublicKeys.Request.Create(publicKey: publicKey)).body
+    }
+
+    public func getReply(
+        publicKeyFields: X.Joined<XContracts3.Users.PublicKeys.Request.GetIdQuery.PublicKeyFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.PublicKeys.Reply.GetIdHeaders, X.GetUsersPublicKeyResponse> {
+        try await self.contract.users.publicKeys.get(id: self.id, XContracts3.Users.PublicKeys.Request.GetIdQuery(publicKeyFields: publicKeyFields))
+    }
+
+    public func createReply(publicKey: X.AddUserPublicKeyPublicKey) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.PublicKeys.Reply.CreateHeaders, X.AddUserPublicKeyResponse> {
+        try await self.contract.users.publicKeys.create(id: self.id, XContracts3.Users.PublicKeys.Request.Create(publicKey: publicKey))
     }
 }

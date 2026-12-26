@@ -1,104 +1,31 @@
-public import Coder
-import Coder_Macros
 public import Form
-import Form_IETF_RFC_3339
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_3339
-public import IETF_RFC_9110
-public import Interface
-import JSON
-import JSON_IETF_RFC_3339
+public import X_Contracts_2
+public import X_Types
+public import X_Types_1
 
-extension X.API.Tweets.Label {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Stream: Stream.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: X.API.Tweets.Label.Stream.Request.GetQuery) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Tweets.Label.Stream.Reply.GetHeaders, X.StreamLabelsComplianceResponse>
-        }
+extension X.Path.News {
+    public struct Search: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Tweets.Label.Stream: HTTP.Interface {}
+extension X.Path.News {
+    public var search: X.Path.News.Search { .init(contract: contract) }
+}
 
-extension X.API.Tweets.Label.Stream.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/tweets/label/stream"
-        HTTP.Query.form(X.API.Tweets.Label.Stream.Request.GetQuery.self)
+extension X.Path.News.Search {
+    public func get(query: String, maxResults: Int32? = nil, maxAgeHours: Int32? = nil, newsFields: X.Joined<String>? = nil) async throws(X.Failure) -> X.SearchNewsResponse {
+        try await self.contract.news.search.get(XContracts2.News.Search.Request.GetQuery(query: query, maxResults: maxResults, maxAgeHours: maxAgeHours, newsFields: newsFields)).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Tweets.Label.Stream.Reply.GetHeaders>, HTTP.Reply.JSON<X.StreamLabelsComplianceResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Tweets.Label.Stream.Reply.GetHeaders.self), HTTP.Reply.JSON(X.StreamLabelsComplianceResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Tweets.Label.Stream {
-    public enum Request {}
-}
-
-extension X.API.Tweets.Label.Stream.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var backfillMinutes: Int64?
-        public var startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>?
-        public var endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>?
-
-        public init(backfillMinutes: Int64? = nil, startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil, endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil) {
-            self.backfillMinutes = backfillMinutes
-            self.startTime = startTime
-            self.endTime = endTime
-        }
-    }
-}
-
-extension X.API.Tweets.Label.Stream {
-    public enum Reply {}
-}
-
-extension X.API.Tweets.Label.Stream.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func getReply(
+        query: String,
+        maxResults: Int32? = nil,
+        maxAgeHours: Int32? = nil,
+        newsFields: X.Joined<String>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.News.Search.Reply.GetHeaders, X.SearchNewsResponse> {
+        try await self.contract.news.search.get(XContracts2.News.Search.Request.GetQuery(query: query, maxResults: maxResults, maxAgeHours: maxAgeHours, newsFields: newsFields))
     }
 }

@@ -1,137 +1,141 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
+public import Coder
+import Form_IETF_RFC_3339
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import IETF_RFC_3339
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Chat.Conversations.Messages {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Delete: Delete.Interface, Sendable {
-        public protocol Interface {
-            func create(
-                id: String,
-                _ request: X.API.Chat.Conversations.Messages.Delete.Request.Create
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Conversations.Messages.Delete.Reply.CreateHeaders, X.DeleteChatMessagesResponse>
-        }
+extension X.Path.Calls.Scheduled {
+    public struct Item: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API.Chat.Conversations.Messages.Delete: HTTP.Interface {}
+extension X.Path.Calls.Scheduled {
+    public func callAsFunction(_ id: String) -> X.Path.Calls.Scheduled.Item { .init(contract: contract, id: id) }
+}
 
-extension X.API.Chat.Conversations.Messages.Delete.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/chat/conversations"
-        \.id
-        "messages/delete"
-        HTTP.Body.json(X.API.Chat.Conversations.Messages.Delete.Request.Create.self)
+extension X.Path.Calls.Scheduled.Item {
+    public func get(
+        scheduledCallFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.ScheduledCallFields>? = nil,
+        expansions: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.Expansions>? = nil,
+        callFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.CallFields>? = nil,
+        userFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> X.GetScheduledCallResponse {
+        try await self.contract.calls.scheduled.get(
+            id: self.id,
+            XContracts1.Calls.Scheduled.Request.GetIdQuery(scheduledCallFields: scheduledCallFields, expansions: expansions, callFields: callFields, userFields: userFields)
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Conversations.Messages.Delete.Reply.CreateHeaders>, HTTP.Reply.JSON<X.DeleteChatMessagesResponse.Codec>>,
-            X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Conversations.Messages.Delete.Reply.CreateHeaders.self), HTTP.Reply.JSON(X.DeleteChatMessagesResponse.coder)), or: X.Failure.refusal)
+    public func replace(
+        description: String? = nil,
+        durationMinutes: Int64? = nil,
+        inviteeIds: [String]? = nil,
+        notifyInvitees: Bool? = nil,
+        occurrenceStartTime: String? = nil,
+        recurrence: String? = nil,
+        scope: XContracts1.Calls.Scheduled.Request.Replace.Scope? = nil,
+        startTime: String? = nil,
+        timeZone: String? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> X.UpdateScheduledCallResponse {
+        try await self.contract.calls.scheduled.replace(
+            id: self.id,
+            XContracts1.Calls.Scheduled.Request.Replace(
+                description: description,
+                durationMinutes: durationMinutes,
+                inviteeIds: inviteeIds,
+                notifyInvitees: notifyInvitees,
+                occurrenceStartTime: occurrenceStartTime,
+                recurrence: recurrence,
+                scope: scope,
+                startTime: startTime,
+                timeZone: timeZone,
+                title: title
+            )
+        ).body
     }
-}
 
-extension X.API.Chat.Conversations.Messages.Delete {
-    public enum Request {}
-}
-
-extension X.API.Chat.Conversations.Messages.Delete.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var actionSignatures: [X.DeleteChatMessagesActionSignatures]
-        public var deleteMessageAction: X.API.Chat.Conversations.Messages.Delete.Request.Create.DeleteMessageAction
-        public var sequenceIds: [String]
-        public var mediaHashKeys: [String]?
-
-        public init(
-            actionSignatures: [X.DeleteChatMessagesActionSignatures],
-            deleteMessageAction: X.API.Chat.Conversations.Messages.Delete.Request.Create.DeleteMessageAction,
-            sequenceIds: [String],
-            mediaHashKeys: [String]? = nil
-        ) {
-            self.actionSignatures = actionSignatures
-            self.deleteMessageAction = deleteMessageAction
-            self.sequenceIds = sequenceIds
-            self.mediaHashKeys = mediaHashKeys
-        }
+    public func delete(
+        scope: XContracts1.Calls.Scheduled.Request.DeleteQuery.Scope? = nil,
+        occurrenceStartTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        notifyInvitees: Bool? = nil
+    ) async throws(X.Failure) -> X.CancelScheduledCallResponse {
+        try await self.contract.calls.scheduled.delete(
+            id: self.id,
+            XContracts1.Calls.Scheduled.Request.DeleteQuery(scope: scope, occurrenceStartTime: occurrenceStartTime, notifyInvitees: notifyInvitees)
+        ).body
     }
-}
 
-extension X.API.Chat.Conversations.Messages.Delete {
-    public enum Reply {}
-}
-
-extension X.API.Chat.Conversations.Messages.Delete.Reply {
-    public struct CreateHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func rsvp(
+        response: XContracts1.Calls.Scheduled.Request.Rsvp.Response,
+        occurrenceStartTime: String? = nil,
+        scope: XContracts1.Calls.Scheduled.Request.Rsvp.Scope? = nil
+    ) async throws(X.Failure) -> X.RespondToScheduledCallResponse {
+        try await self.contract.calls.scheduled.rsvp(id: self.id, XContracts1.Calls.Scheduled.Request.Rsvp(response: response, occurrenceStartTime: occurrenceStartTime, scope: scope)).body
     }
-}
 
-extension X.API.Chat.Conversations.Messages.Delete.Request.Create {
-    public enum DeleteMessageAction: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case deleteForAll
-        case deleteForSelf
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "delete_for_all": .deleteForAll
-                case "delete_for_self": .deleteForSelf
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .deleteForAll: "delete_for_all"
-            case .deleteForSelf: "delete_for_self"
-            case .other(let value): value
-            }
-        }
+    public func getReply(
+        scheduledCallFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.ScheduledCallFields>? = nil,
+        expansions: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.Expansions>? = nil,
+        callFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.CallFields>? = nil,
+        userFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetIdQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Scheduled.Reply.GetIdHeaders, X.GetScheduledCallResponse> {
+        try await self.contract.calls.scheduled.get(
+            id: self.id,
+            XContracts1.Calls.Scheduled.Request.GetIdQuery(scheduledCallFields: scheduledCallFields, expansions: expansions, callFields: callFields, userFields: userFields)
+        )
+    }
+
+    public func replaceReply(
+        description: String? = nil,
+        durationMinutes: Int64? = nil,
+        inviteeIds: [String]? = nil,
+        notifyInvitees: Bool? = nil,
+        occurrenceStartTime: String? = nil,
+        recurrence: String? = nil,
+        scope: XContracts1.Calls.Scheduled.Request.Replace.Scope? = nil,
+        startTime: String? = nil,
+        timeZone: String? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Scheduled.Reply.ReplaceHeaders, X.UpdateScheduledCallResponse> {
+        try await self.contract.calls.scheduled.replace(
+            id: self.id,
+            XContracts1.Calls.Scheduled.Request.Replace(
+                description: description,
+                durationMinutes: durationMinutes,
+                inviteeIds: inviteeIds,
+                notifyInvitees: notifyInvitees,
+                occurrenceStartTime: occurrenceStartTime,
+                recurrence: recurrence,
+                scope: scope,
+                startTime: startTime,
+                timeZone: timeZone,
+                title: title
+            )
+        )
+    }
+
+    public func deleteReply(
+        scope: XContracts1.Calls.Scheduled.Request.DeleteQuery.Scope? = nil,
+        occurrenceStartTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        notifyInvitees: Bool? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Scheduled.Reply.DeleteHeaders, X.CancelScheduledCallResponse> {
+        try await self.contract.calls.scheduled.delete(
+            id: self.id,
+            XContracts1.Calls.Scheduled.Request.DeleteQuery(scope: scope, occurrenceStartTime: occurrenceStartTime, notifyInvitees: notifyInvitees)
+        )
+    }
+
+    public func rsvpReply(
+        response: XContracts1.Calls.Scheduled.Request.Rsvp.Response,
+        occurrenceStartTime: String? = nil,
+        scope: XContracts1.Calls.Scheduled.Request.Rsvp.Scope? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Scheduled.Reply.RsvpHeaders, X.RespondToScheduledCallResponse> {
+        try await self.contract.calls.scheduled.rsvp(id: self.id, XContracts1.Calls.Scheduled.Request.Rsvp(response: response, occurrenceStartTime: occurrenceStartTime, scope: scope))
     }
 }

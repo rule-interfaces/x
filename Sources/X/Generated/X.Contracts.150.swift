@@ -1,14 +1,11 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import X_Types_1
 
-extension X.API.Users {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Compliance: Compliance.Interface, Sendable {
-        public protocol Interface {
-            var stream: X.API.Users.Compliance.Stream { get }
-        }
+extension X.Path.Trends.By {
+    public struct Woeid: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Users.Compliance: HTTP.Interface {}
+extension X.Path.Trends.By {
+    public var woeid: X.Path.Trends.By.Woeid { .init(contract: contract) }
+}

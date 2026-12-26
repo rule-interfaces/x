@@ -1,120 +1,51 @@
-import Coder_Macros
 public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Chat.Conversations {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Messages: Messages.Interface, Sendable {
-        public protocol Interface {
-            var delete: X.API.Chat.Conversations.Messages.Delete { get }
-            func send(
-                id: String,
-                _ request: X.API.Chat.Conversations.Messages.Request.Send
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Conversations.Messages.Reply.SendHeaders, X.SendChatMessageResponse>
-        }
+extension X.Path.Calls {
+    public struct Item: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API.Chat.Conversations.Messages: HTTP.Interface {}
+extension X.Path.Calls {
+    public func callAsFunction(_ id: String) -> X.Path.Calls.Item { .init(contract: contract, id: id) }
+}
 
-extension X.API.Chat.Conversations.Messages.Send: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/chat/conversations"
-        \.id
-        "messages"
-        HTTP.Body.json(X.API.Chat.Conversations.Messages.Request.Send.self)
+extension X.Path.Calls.Item {
+    public func get(
+        callFields: X.Joined<XContracts1.Calls.Request.GetQuery.CallFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts1.Calls.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> X.GetCallResponse {
+        try await self.contract.calls.get(id: self.id, XContracts1.Calls.Request.GetQuery(callFields: callFields, expansions: expansions, userFields: userFields)).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Conversations.Messages.Reply.SendHeaders>, HTTP.Reply.JSON<X.SendChatMessageResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Conversations.Messages.Reply.SendHeaders.self), HTTP.Reply.JSON(X.SendChatMessageResponse.coder)), or: X.Failure.refusal)
+    public func join(guest: X.JoinCallGuest? = nil, media: X.JoinCallMedia? = nil) async throws(X.Failure) -> X.JoinCallResponse {
+        try await self.contract.calls.join(id: self.id, XContracts1.Calls.Request.Join(guest: guest, media: media)).body
     }
-}
 
-extension X.API.Chat.Conversations.Messages {
-    public enum Request {}
-}
-
-extension X.API.Chat.Conversations.Messages.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Send: Hashable, Sendable, JSON.Coded {
-        public var messageId: String
-        public var content: X.SendChatMessageContent?
-        public var conversationToken: String?
-        public var encodedMessageCreateEvent: String?
-        public var encodedMessageEventSignature: String?
-        public var xdkVersion: String?
-
-        public init(
-            messageId: String,
-            content: X.SendChatMessageContent? = nil,
-            conversationToken: String? = nil,
-            encodedMessageCreateEvent: String? = nil,
-            encodedMessageEventSignature: String? = nil,
-            xdkVersion: String? = nil
-        ) {
-            self.messageId = messageId
-            self.content = content
-            self.conversationToken = conversationToken
-            self.encodedMessageCreateEvent = encodedMessageCreateEvent
-            self.encodedMessageEventSignature = encodedMessageEventSignature
-            self.xdkVersion = xdkVersion
-        }
+    public func leave(sessionId: String? = nil) async throws(X.Failure) -> X.LeaveCallResponse {
+        try await self.contract.calls.leave(id: self.id, XContracts1.Calls.Request.Leave(sessionId: sessionId)).body
     }
-}
 
-extension X.API.Chat.Conversations.Messages {
-    public enum Reply {}
-}
+    public func getReply(
+        callFields: X.Joined<XContracts1.Calls.Request.GetQuery.CallFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts1.Calls.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Reply.GetHeaders, X.GetCallResponse> {
+        try await self.contract.calls.get(id: self.id, XContracts1.Calls.Request.GetQuery(callFields: callFields, expansions: expansions, userFields: userFields))
+    }
 
-extension X.API.Chat.Conversations.Messages.Reply {
-    public struct SendHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
+    public func joinReply(guest: X.JoinCallGuest? = nil, media: X.JoinCallMedia? = nil) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Reply.JoinHeaders, X.JoinCallResponse> {
+        try await self.contract.calls.join(id: self.id, XContracts1.Calls.Request.Join(guest: guest, media: media))
+    }
 
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func leaveReply(sessionId: String? = nil) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Reply.LeaveHeaders, X.LeaveCallResponse> {
+        try await self.contract.calls.leave(id: self.id, XContracts1.Calls.Request.Leave(sessionId: sessionId))
     }
 }

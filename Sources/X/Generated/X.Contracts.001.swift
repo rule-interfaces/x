@@ -1,147 +1,157 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
 public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-public import HTTP_Router_Reply
-public import IETF_RFC_9110
 public import Interface
-public import JSON
-public import JSON_Macros
+public import X_Contracts_1
+public import X_Contracts_2
+public import X_Contracts_3
+public import X_Contracts_4
 
-extension X.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Account: Account.Interface, Sendable {
+extension XContracts {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct API: API.Interface, Sendable {
         public protocol Interface {
-            func get() async throws(X.Failure) -> HTTP.Reply.Message<X.API.Account.Reply.GetHeaders, X.GetDeveloperAccountResponse>
-            func create(_ request: X.API.Account.Request.Create) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Account.Reply.CreateHeaders, X.EnsureAccountResponse>
+            var account: XContracts1.Account { get }
+            var accountActivity: XContracts1.AccountActivity { get }
+            var activity: XContracts1.Activity { get }
+            var articles: XContracts1.Articles { get }
+            var bots: XContracts1.Bots { get }
+            var broadcasts: XContracts1.Broadcasts { get }
+            var calls: XContracts1.Calls { get }
+            var chat: XContracts1.Chat { get }
+            var communities: XContracts2.Communities { get }
+            var compliance: XContracts2.Compliance { get }
+            var connections: XContracts2.Connections { get }
+            var dmConversations: XContracts2.DmConversations { get }
+            var dmEvents: XContracts2.DmEvents { get }
+            var likes: XContracts2.Likes { get }
+            var lists: XContracts2.Lists { get }
+            var media: XContracts2.Media { get }
+            var news: XContracts2.News { get }
+            var notes: XContracts2.Notes { get }
+            var openapiJson: XContracts2.OpenapiJson { get }
+            var posts: XContracts2.Posts { get }
+            var region: XContracts2.Region { get }
+            var sources: XContracts2.Sources { get }
+            var spaces: XContracts2.Spaces { get }
+            var trends: XContracts2.Trends { get }
+            var tweets: XContracts3.Tweets { get }
+            var usage: XContracts3.Usage { get }
+            var users: XContracts3.Users { get }
+            var webhooks: XContracts4.Webhooks { get }
         }
     }
 }
 
-extension X.API.Account: HTTP.Interface {}
+extension XContracts.API: HTTP.Interface {}
 
-extension X.API.Account.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/account"
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Account.Reply.GetHeaders>, HTTP.Reply.JSON<X.GetDeveloperAccountResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Account.Reply.GetHeaders.self), HTTP.Reply.JSON(X.GetDeveloperAccountResponse.coder)), or: X.Failure.refusal)
-    }
+extension XContracts.API {
+    public typealias Account = XContracts1.Account
 }
 
-extension X.API.Account.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/account"
-        HTTP.Body.json(X.API.Account.Request.Create.self)
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Account.Reply.CreateHeaders>, HTTP.Reply.JSON<X.EnsureAccountResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Account.Reply.CreateHeaders.self), HTTP.Reply.JSON(X.EnsureAccountResponse.coder)), or: X.Failure.refusal)
-    }
+extension XContracts.API {
+    public typealias AccountActivity = XContracts1.AccountActivity
 }
 
-extension X.API.Account {
-    public enum Request {}
+extension XContracts.API {
+    public typealias Activity = XContracts1.Activity
 }
 
-extension X.API.Account.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var metadata: String?
-
-        public init(metadata: String? = nil) {
-            self.metadata = metadata
-        }
-    }
+extension XContracts.API {
+    public typealias Articles = XContracts1.Articles
 }
 
-extension X.API.Account {
-    public enum Reply {}
+extension XContracts.API {
+    public typealias Bots = XContracts1.Bots
 }
 
-extension X.API.Account.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
+extension XContracts.API {
+    public typealias Broadcasts = XContracts1.Broadcasts
 }
 
-extension X.API.Account.Reply {
-    public struct CreateHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
+extension XContracts.API {
+    public typealias Calls = XContracts1.Calls
+}
 
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
+extension XContracts.API {
+    public typealias Chat = XContracts1.Chat
+}
 
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
+extension XContracts.API {
+    public typealias Communities = XContracts2.Communities
+}
 
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
+extension XContracts.API {
+    public typealias Compliance = XContracts2.Compliance
+}
 
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
+extension XContracts.API {
+    public typealias Connections = XContracts2.Connections
+}
 
-        public var prefixed: [String: [String: String]] { [:] }
+extension XContracts.API {
+    public typealias DmConversations = XContracts2.DmConversations
+}
 
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
+extension XContracts.API {
+    public typealias DmEvents = XContracts2.DmEvents
+}
 
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
+extension XContracts.API {
+    public typealias Likes = XContracts2.Likes
+}
+
+extension XContracts.API {
+    public typealias Lists = XContracts2.Lists
+}
+
+extension XContracts.API {
+    public typealias Media = XContracts2.Media
+}
+
+extension XContracts.API {
+    public typealias News = XContracts2.News
+}
+
+extension XContracts.API {
+    public typealias Notes = XContracts2.Notes
+}
+
+extension XContracts.API {
+    public typealias OpenapiJson = XContracts2.OpenapiJson
+}
+
+extension XContracts.API {
+    public typealias Posts = XContracts2.Posts
+}
+
+extension XContracts.API {
+    public typealias Region = XContracts2.Region
+}
+
+extension XContracts.API {
+    public typealias Sources = XContracts2.Sources
+}
+
+extension XContracts.API {
+    public typealias Spaces = XContracts2.Spaces
+}
+
+extension XContracts.API {
+    public typealias Trends = XContracts2.Trends
+}
+
+extension XContracts.API {
+    public typealias Tweets = XContracts3.Tweets
+}
+
+extension XContracts.API {
+    public typealias Usage = XContracts3.Usage
+}
+
+extension XContracts.API {
+    public typealias Users = XContracts3.Users
+}
+
+extension XContracts.API {
+    public typealias Webhooks = XContracts4.Webhooks
 }

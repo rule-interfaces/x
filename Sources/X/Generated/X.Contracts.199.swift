@@ -1,55 +1,29 @@
 public import Form
 public import HTTP
 public import HTTP_Router_Reply
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.Path {
-    public struct DmEvents: Sendable {
-        let contract: X.API
-        public func get(
-            maxResults: Int64? = nil,
-            paginationToken: String? = nil,
-            eventTypes: X.Joined<X.API.DmEvents.Request.GetQueryQuery.EventTypes>? = nil,
-            dmEventFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.DmEventFields>? = nil,
-            expansions: X.Joined<String>? = nil,
-            userFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.UserFields>? = nil,
-            postFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.PostFields>? = nil,
-            mediaFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.MediaFields>? = nil
-        ) async throws(X.Failure) -> X.GetDirectMessagesEventsResponse {
-            try await self.contract.dmEvents.get(
-                X.API.DmEvents.Request.GetQueryQuery(
-                    maxResults: maxResults,
-                    paginationToken: paginationToken,
-                    eventTypes: eventTypes,
-                    dmEventFields: dmEventFields,
-                    expansions: expansions,
-                    userFields: userFields,
-                    postFields: postFields,
-                    mediaFields: mediaFields
-                )
-            ).body
-        }
-        public func getReply(
-            maxResults: Int64? = nil,
-            paginationToken: String? = nil,
-            eventTypes: X.Joined<X.API.DmEvents.Request.GetQueryQuery.EventTypes>? = nil,
-            dmEventFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.DmEventFields>? = nil,
-            expansions: X.Joined<String>? = nil,
-            userFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.UserFields>? = nil,
-            postFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.PostFields>? = nil,
-            mediaFields: X.Joined<X.API.DmEvents.Request.GetQueryQuery.MediaFields>? = nil
-        ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.DmEvents.Reply.GetQueryHeaders, X.GetDirectMessagesEventsResponse> {
-            try await self.contract.dmEvents.get(
-                X.API.DmEvents.Request.GetQueryQuery(
-                    maxResults: maxResults,
-                    paginationToken: paginationToken,
-                    eventTypes: eventTypes,
-                    dmEventFields: dmEventFields,
-                    expansions: expansions,
-                    userFields: userFields,
-                    postFields: postFields,
-                    mediaFields: mediaFields
-                )
-            )
-        }
+extension X.Path.Users {
+    public struct PublicKeys: Sendable {
+        package let contract: XContracts.API
+    }
+}
+
+extension X.Path.Users {
+    public var publicKeys: X.Path.Users.PublicKeys { .init(contract: contract) }
+}
+
+extension X.Path.Users.PublicKeys {
+    public func get(ids: X.Joined<String>, publicKeyFields: X.Joined<XContracts3.Users.PublicKeys.Request.GetQuery.PublicKeyFields>? = nil) async throws(X.Failure) -> X.GetUsersPublicKeysResponse {
+        try await self.contract.users.publicKeys.get(XContracts3.Users.PublicKeys.Request.GetQuery(ids: ids, publicKeyFields: publicKeyFields)).body
+    }
+
+    public func getReply(
+        ids: X.Joined<String>,
+        publicKeyFields: X.Joined<XContracts3.Users.PublicKeys.Request.GetQuery.PublicKeyFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.PublicKeys.Reply.GetQueryHeaders, X.GetUsersPublicKeysResponse> {
+        try await self.contract.users.publicKeys.get(XContracts3.Users.PublicKeys.Request.GetQuery(ids: ids, publicKeyFields: publicKeyFields))
     }
 }

@@ -1,35 +1,53 @@
+public import Form
 public import HTTP
 public import HTTP_Router_Reply
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.Path {
-    public struct Webhooks: Sendable {
-        let contract: X.API
-        public var replay: X.Path.Webhooks.Replay { .init(contract: contract) }
-        public func get(webhookConfigFields: X.Joined<X.API.Webhooks.Request.GetQuery.WebhookConfigFields>? = nil) async throws(X.Failure) -> X.GetWebhooksResponse {
-            try await self.contract.webhooks.get(X.API.Webhooks.Request.GetQuery(webhookConfigFields: webhookConfigFields)).body
-        }
-        public func create(url: String) async throws(X.Failure) -> X.CreateWebhooksResponse { try await self.contract.webhooks.create(X.API.Webhooks.Request.Create(url: url)).body }
-        public func getReply(
-            webhookConfigFields: X.Joined<X.API.Webhooks.Request.GetQuery.WebhookConfigFields>? = nil
-        ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Webhooks.Reply.GetHeaders, X.GetWebhooksResponse> {
-            try await self.contract.webhooks.get(X.API.Webhooks.Request.GetQuery(webhookConfigFields: webhookConfigFields))
-        }
-        public func createReply(url: String) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Webhooks.Reply.CreateHeaders, X.CreateWebhooksResponse> {
-            try await self.contract.webhooks.create(X.API.Webhooks.Request.Create(url: url))
-        }
+extension X.Path.Users.Item {
+    public struct FollowedLists: Sendable {
+        package let contract: XContracts.API
+        package let id: String
+    }
+}
 
-        public struct Replay: Sendable {
-            let contract: X.API
-            public func create(fromDate: String, toDate: String, webhookId: String) async throws(X.Failure) -> X.CreateWebhookReplayJobResponse {
-                try await self.contract.webhooks.replay.create(X.API.Webhooks.Replay.Request.Create(fromDate: fromDate, toDate: toDate, webhookId: webhookId)).body
-            }
-            public func createReply(
-                fromDate: String,
-                toDate: String,
-                webhookId: String
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Webhooks.Replay.Reply.CreateHeaders, X.CreateWebhookReplayJobResponse> {
-                try await self.contract.webhooks.replay.create(X.API.Webhooks.Replay.Request.Create(fromDate: fromDate, toDate: toDate, webhookId: webhookId))
-            }
-        }
+extension X.Path.Users.Item {
+    public var followedLists: X.Path.Users.Item.FollowedLists { .init(contract: contract, id: id) }
+}
+
+extension X.Path.Users.Item.FollowedLists {
+    public func get(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        listFields: X.Joined<XContracts3.Users.FollowedLists.Request.GetQuery.ListFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts3.Users.FollowedLists.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> X.GetUsersFollowedListsResponse {
+        try await self.contract.users.followedLists.get(
+            id: self.id,
+            XContracts3.Users.FollowedLists.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken, listFields: listFields, expansions: expansions, userFields: userFields)
+        ).body
+    }
+
+    public func create(listId: String) async throws(X.Failure) -> X.FollowListResponse {
+        try await self.contract.users.followedLists.create(id: self.id, XContracts3.Users.FollowedLists.Request.Create(listId: listId)).body
+    }
+
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        listFields: X.Joined<XContracts3.Users.FollowedLists.Request.GetQuery.ListFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts3.Users.FollowedLists.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.FollowedLists.Reply.GetHeaders, X.GetUsersFollowedListsResponse> {
+        try await self.contract.users.followedLists.get(
+            id: self.id,
+            XContracts3.Users.FollowedLists.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken, listFields: listFields, expansions: expansions, userFields: userFields)
+        )
+    }
+
+    public func createReply(listId: String) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.FollowedLists.Reply.CreateHeaders, X.FollowListResponse> {
+        try await self.contract.users.followedLists.create(id: self.id, XContracts3.Users.FollowedLists.Request.Create(listId: listId))
     }
 }

@@ -1,105 +1,46 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Chat.Conversations {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Admins: Admins.Interface, Sendable {
-        public protocol Interface {
-            var remove: X.API.Chat.Conversations.Admins.Remove { get }
-            func add(
-                id: String,
-                _ request: X.API.Chat.Conversations.Admins.Request.Add
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Conversations.Admins.Reply.AddHeaders, X.AddChatGroupAdminsResponse>
-        }
+extension X.Path.Broadcasts {
+    public struct Item: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API.Chat.Conversations.Admins: HTTP.Interface {}
+extension X.Path.Broadcasts {
+    public func callAsFunction(_ id: String) -> X.Path.Broadcasts.Item { .init(contract: contract, id: id) }
+}
 
-extension X.API.Chat.Conversations.Admins.Add: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/chat/conversations"
-        \.id
-        "admins"
-        HTTP.Body.json(X.API.Chat.Conversations.Admins.Request.Add.self)
+extension X.Path.Broadcasts.Item {
+    public func get(broadcastFields: X.Joined<XContracts1.Broadcasts.Request.GetIdQuery.BroadcastFields>? = nil) async throws(X.Failure) -> X.GetBroadcastResponse {
+        try await self.contract.broadcasts.get(id: self.id, XContracts1.Broadcasts.Request.GetIdQuery(broadcastFields: broadcastFields)).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Conversations.Admins.Reply.AddHeaders>, HTTP.Reply.JSON<X.AddChatGroupAdminsResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Conversations.Admins.Reply.AddHeaders.self), HTTP.Reply.JSON(X.AddChatGroupAdminsResponse.coder)), or: X.Failure.refusal)
+    public func replace(chatOption: Int64? = nil, liveCategoryId: String? = nil, title: String? = nil) async throws(X.Failure) -> X.UpdateBroadcastResponse {
+        try await self.contract.broadcasts.replace(id: self.id, XContracts1.Broadcasts.Request.Replace(chatOption: chatOption, liveCategoryId: liveCategoryId, title: title)).body
     }
-}
 
-extension X.API.Chat.Conversations.Admins {
-    public enum Request {}
-}
+    public func delete() async throws(X.Failure) -> X.DeleteBroadcastResponse { try await self.contract.broadcasts.delete(id: self.id).body }
 
-extension X.API.Chat.Conversations.Admins.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Add: Hashable, Sendable, JSON.Coded {
-        public var userIds: [String]
-        public var actionSignatures: [X.AddChatGroupAdminsActionSignatures]?
-
-        public init(userIds: [String], actionSignatures: [X.AddChatGroupAdminsActionSignatures]? = nil) {
-            self.userIds = userIds
-            self.actionSignatures = actionSignatures
-        }
+    public func getReply(
+        broadcastFields: X.Joined<XContracts1.Broadcasts.Request.GetIdQuery.BroadcastFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Reply.GetIdHeaders, X.GetBroadcastResponse> {
+        try await self.contract.broadcasts.get(id: self.id, XContracts1.Broadcasts.Request.GetIdQuery(broadcastFields: broadcastFields))
     }
-}
 
-extension X.API.Chat.Conversations.Admins {
-    public enum Reply {}
-}
+    public func replaceReply(
+        chatOption: Int64? = nil,
+        liveCategoryId: String? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Reply.ReplaceHeaders, X.UpdateBroadcastResponse> {
+        try await self.contract.broadcasts.replace(id: self.id, XContracts1.Broadcasts.Request.Replace(chatOption: chatOption, liveCategoryId: liveCategoryId, title: title))
+    }
 
-extension X.API.Chat.Conversations.Admins.Reply {
-    public struct AddHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func deleteReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Reply.DeleteHeaders, X.DeleteBroadcastResponse> {
+        try await self.contract.broadcasts.delete(id: self.id)
     }
 }

@@ -1,78 +1,80 @@
-import Coder_Macros
 public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-import JSON
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Calls.Calendar {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Links: Links.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(X.Failure) -> HTTP.Reply.Message<X.API.Calls.Calendar.Links.Reply.GetHeaders, X.ListCallCalendarsResponse>
-        }
+extension X.Path {
+    public struct Broadcasts: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Calls.Calendar.Links: HTTP.Interface {}
-
-extension X.API.Calls.Calendar.Links.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/calls/calendar/links"
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Calls.Calendar.Links.Reply.GetHeaders>, HTTP.Reply.JSON<X.ListCallCalendarsResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Calls.Calendar.Links.Reply.GetHeaders.self), HTTP.Reply.JSON(X.ListCallCalendarsResponse.coder)), or: X.Failure.refusal)
-    }
+extension X.Path {
+    public var broadcasts: X.Path.Broadcasts { .init(contract: contract) }
 }
 
-extension X.API.Calls.Calendar.Links {
-    public enum Reply {}
-}
+extension X.Path.Broadcasts {
+    public func get(
+        ids: X.Joined<String>? = nil,
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        broadcastFields: X.Joined<XContracts1.Broadcasts.Request.GetQuery.BroadcastFields>? = nil
+    ) async throws(X.Failure) -> X.ListBroadcastsResponse {
+        try await self.contract.broadcasts.get(XContracts1.Broadcasts.Request.GetQuery(ids: ids, maxResults: maxResults, paginationToken: paginationToken, broadcastFields: broadcastFields)).body
+    }
 
-extension X.API.Calls.Calendar.Links.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
+    public func create(
+        sourceId: String,
+        additionalSourceIds: [String]? = nil,
+        chatOption: Int64? = nil,
+        liveCategoryId: String? = nil,
+        locale: String? = nil,
+        shouldNotTweet: Bool? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> X.CreateBroadcastResponse {
+        try await self.contract.broadcasts.create(
+            XContracts1.Broadcasts.Request.Create(
+                sourceId: sourceId,
+                additionalSourceIds: additionalSourceIds,
+                chatOption: chatOption,
+                liveCategoryId: liveCategoryId,
+                locale: locale,
+                shouldNotTweet: shouldNotTweet,
+                title: title
+            )
+        ).body
+    }
 
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
+    public func getReply(
+        ids: X.Joined<String>? = nil,
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        broadcastFields: X.Joined<XContracts1.Broadcasts.Request.GetQuery.BroadcastFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Reply.GetQueryHeaders, X.ListBroadcastsResponse> {
+        try await self.contract.broadcasts.get(XContracts1.Broadcasts.Request.GetQuery(ids: ids, maxResults: maxResults, paginationToken: paginationToken, broadcastFields: broadcastFields))
+    }
 
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func createReply(
+        sourceId: String,
+        additionalSourceIds: [String]? = nil,
+        chatOption: Int64? = nil,
+        liveCategoryId: String? = nil,
+        locale: String? = nil,
+        shouldNotTweet: Bool? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Reply.CreateHeaders, X.CreateBroadcastResponse> {
+        try await self.contract.broadcasts.create(
+            XContracts1.Broadcasts.Request.Create(
+                sourceId: sourceId,
+                additionalSourceIds: additionalSourceIds,
+                chatOption: chatOption,
+                liveCategoryId: liveCategoryId,
+                locale: locale,
+                shouldNotTweet: shouldNotTweet,
+                title: title
+            )
+        )
     }
 }

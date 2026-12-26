@@ -1,105 +1,112 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Chat.Conversations.Admins {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Remove: Remove.Interface, Sendable {
-        public protocol Interface {
-            func create(
-                id: String,
-                _ request: X.API.Chat.Conversations.Admins.Remove.Request.Create
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Conversations.Admins.Remove.Reply.CreateHeaders, X.RemoveChatGroupAdminsResponse>
-        }
+extension X.Path.Broadcasts.Scheduled {
+    public struct Item: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API.Chat.Conversations.Admins.Remove: HTTP.Interface {}
+extension X.Path.Broadcasts.Scheduled {
+    public func callAsFunction(_ id: String) -> X.Path.Broadcasts.Scheduled.Item { .init(contract: contract, id: id) }
+}
 
-extension X.API.Chat.Conversations.Admins.Remove.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/chat/conversations"
-        \.id
-        "admins/remove"
-        HTTP.Body.json(X.API.Chat.Conversations.Admins.Remove.Request.Create.self)
+extension X.Path.Broadcasts.Scheduled.Item {
+    public func get() async throws(X.Failure) -> X.GetScheduledBroadcastResponse { try await self.contract.broadcasts.scheduled.get(id: self.id).body }
+
+    public func replace(
+        scheduledBroadcastId: String,
+        scheduledEndMs: String,
+        scheduledStartMs: String,
+        availableForReplay: Bool? = nil,
+        chatOption: String? = nil,
+        description: String? = nil,
+        isLocked: Bool? = nil,
+        liveCategoryId: String? = nil,
+        locale: String? = nil,
+        manualPublish: Bool? = nil,
+        rollForward: Bool? = nil,
+        sourceId: String? = nil,
+        thumbnailMediaId: String? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> X.UpdateScheduledBroadcastResponse {
+        try await self.contract.broadcasts.scheduled.replace(
+            id: self.id,
+            XContracts1.Broadcasts.Scheduled.Request.Replace(
+                scheduledBroadcastId: scheduledBroadcastId,
+                scheduledEndMs: scheduledEndMs,
+                scheduledStartMs: scheduledStartMs,
+                availableForReplay: availableForReplay,
+                chatOption: chatOption,
+                description: description,
+                isLocked: isLocked,
+                liveCategoryId: liveCategoryId,
+                locale: locale,
+                manualPublish: manualPublish,
+                rollForward: rollForward,
+                sourceId: sourceId,
+                thumbnailMediaId: thumbnailMediaId,
+                title: title
+            )
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Conversations.Admins.Remove.Reply.CreateHeaders>, HTTP.Reply.JSON<X.RemoveChatGroupAdminsResponse.Codec>>,
-            X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Conversations.Admins.Remove.Reply.CreateHeaders.self), HTTP.Reply.JSON(X.RemoveChatGroupAdminsResponse.coder)), or: X.Failure.refusal)
+    public func delete(rollForward: Bool? = nil) async throws(X.Failure) -> X.DeleteScheduledBroadcastResponse {
+        try await self.contract.broadcasts.scheduled.delete(id: self.id, XContracts1.Broadcasts.Scheduled.Request.DeleteQuery(rollForward: rollForward)).body
     }
-}
 
-extension X.API.Chat.Conversations.Admins.Remove {
-    public enum Request {}
-}
+    public func live() async throws(X.Failure) -> X.GoLiveScheduledBroadcastResponse { try await self.contract.broadcasts.scheduled.live(id: self.id).body }
 
-extension X.API.Chat.Conversations.Admins.Remove.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var userIds: [String]
-        public var actionSignatures: [X.RemoveChatGroupAdminsActionSignatures]?
-
-        public init(userIds: [String], actionSignatures: [X.RemoveChatGroupAdminsActionSignatures]? = nil) {
-            self.userIds = userIds
-            self.actionSignatures = actionSignatures
-        }
+    public func getReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Scheduled.Reply.GetIdHeaders, X.GetScheduledBroadcastResponse> {
+        try await self.contract.broadcasts.scheduled.get(id: self.id)
     }
-}
 
-extension X.API.Chat.Conversations.Admins.Remove {
-    public enum Reply {}
-}
+    public func replaceReply(
+        scheduledBroadcastId: String,
+        scheduledEndMs: String,
+        scheduledStartMs: String,
+        availableForReplay: Bool? = nil,
+        chatOption: String? = nil,
+        description: String? = nil,
+        isLocked: Bool? = nil,
+        liveCategoryId: String? = nil,
+        locale: String? = nil,
+        manualPublish: Bool? = nil,
+        rollForward: Bool? = nil,
+        sourceId: String? = nil,
+        thumbnailMediaId: String? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Scheduled.Reply.ReplaceHeaders, X.UpdateScheduledBroadcastResponse> {
+        try await self.contract.broadcasts.scheduled.replace(
+            id: self.id,
+            XContracts1.Broadcasts.Scheduled.Request.Replace(
+                scheduledBroadcastId: scheduledBroadcastId,
+                scheduledEndMs: scheduledEndMs,
+                scheduledStartMs: scheduledStartMs,
+                availableForReplay: availableForReplay,
+                chatOption: chatOption,
+                description: description,
+                isLocked: isLocked,
+                liveCategoryId: liveCategoryId,
+                locale: locale,
+                manualPublish: manualPublish,
+                rollForward: rollForward,
+                sourceId: sourceId,
+                thumbnailMediaId: thumbnailMediaId,
+                title: title
+            )
+        )
+    }
 
-extension X.API.Chat.Conversations.Admins.Remove.Reply {
-    public struct CreateHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
+    public func deleteReply(rollForward: Bool? = nil) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Scheduled.Reply.DeleteHeaders, X.DeleteScheduledBroadcastResponse> {
+        try await self.contract.broadcasts.scheduled.delete(id: self.id, XContracts1.Broadcasts.Scheduled.Request.DeleteQuery(rollForward: rollForward))
+    }
 
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func liveReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Scheduled.Reply.LiveHeaders, X.GoLiveScheduledBroadcastResponse> {
+        try await self.contract.broadcasts.scheduled.live(id: self.id)
     }
 }

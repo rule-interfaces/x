@@ -1,15 +1,23 @@
 public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import HTTP_Router_Reply
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Calls {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Calendar: Calendar.Interface, Sendable {
-        public protocol Interface {
-            var link: X.API.Calls.Calendar.Link { get }
-            var links: X.API.Calls.Calendar.Links { get }
-        }
+extension X.Path.Broadcasts {
+    public struct Categories: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Calls.Calendar: HTTP.Interface {}
+extension X.Path.Broadcasts {
+    public var categories: X.Path.Broadcasts.Categories { .init(contract: contract) }
+}
+
+extension X.Path.Broadcasts.Categories {
+    public func get() async throws(X.Failure) -> X.ListLiveCategoriesResponse { try await self.contract.broadcasts.categories.get().body }
+
+    public func getReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Broadcasts.Categories.Reply.GetHeaders, X.ListLiveCategoriesResponse> {
+        try await self.contract.broadcasts.categories.get()
+    }
+}

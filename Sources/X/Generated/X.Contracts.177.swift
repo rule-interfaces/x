@@ -1,157 +1,44 @@
-import Coder_Macros
 public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.API.Users {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Retweets: Retweets.Interface, Sendable {
-        public protocol Interface {
-            func create(id: String, _ request: X.API.Users.Retweets.Request.Create) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Retweets.Reply.CreateHeaders, X.RepostPostResponse>
-            func delete(id: String, sourceTweetId: String) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Retweets.Reply.DeleteHeaders, X.UnrepostPostResponse>
-        }
+extension X.Path.Tweets.Search.Stream {
+    public struct Rules: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Users.Retweets: HTTP.Interface {}
-
-extension X.API.Users.Retweets.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/users"
-        \.id
-        "retweets"
-        HTTP.Body.json(X.API.Users.Retweets.Request.Create.self)
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Users.Retweets.Reply.CreateHeaders>, HTTP.Reply.JSON<X.RepostPostResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Users.Retweets.Reply.CreateHeaders.self), HTTP.Reply.JSON(X.RepostPostResponse.coder)), or: X.Failure.refusal)
-    }
+extension X.Path.Tweets.Search.Stream {
+    public var rules: X.Path.Tweets.Search.Stream.Rules { .init(contract: contract) }
 }
 
-extension X.API.Users.Retweets.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "2/users"
-        \.id
-        "retweets"
-        \.sourceTweetId
+extension X.Path.Tweets.Search.Stream.Rules {
+    public func get(ids: X.Joined<String>? = nil, maxResults: Int32? = nil, paginationToken: String? = nil) async throws(X.Failure) -> X.GetRulesResponse {
+        try await self.contract.tweets.search.stream.rules.get(XContracts3.Tweets.Search.Stream.Rules.Request.GetQuery(ids: ids, maxResults: maxResults, paginationToken: paginationToken)).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Users.Retweets.Reply.DeleteHeaders>, HTTP.Reply.JSON<X.UnrepostPostResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Users.Retweets.Reply.DeleteHeaders.self), HTTP.Reply.JSON(X.UnrepostPostResponse.coder)), or: X.Failure.refusal)
+    public func create(
+        _ query: XContracts3.Tweets.Search.Stream.Rules.Request.CreateQuery,
+        _ request: XContracts3.Tweets.Search.Stream.Rules.Request.Create
+    ) async throws(X.Failure) -> X.UpdateRulesResponse {
+        try await self.contract.tweets.search.stream.rules.create(query, request).body
     }
-}
 
-extension X.API.Users.Retweets {
-    public enum Request {}
-}
-
-extension X.API.Users.Retweets.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var tweetId: String
-
-        public init(tweetId: String) {
-            self.tweetId = tweetId
-        }
+    public func getReply(
+        ids: X.Joined<String>? = nil,
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Tweets.Search.Stream.Rules.Reply.GetHeaders, X.GetRulesResponse> {
+        try await self.contract.tweets.search.stream.rules.get(XContracts3.Tweets.Search.Stream.Rules.Request.GetQuery(ids: ids, maxResults: maxResults, paginationToken: paginationToken))
     }
-}
 
-extension X.API.Users.Retweets {
-    public enum Reply {}
-}
-
-extension X.API.Users.Retweets.Reply {
-    public struct CreateHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var idempotencyReplayed: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, idempotencyReplayed: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.idempotencyReplayed = idempotencyReplayed
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "idempotency-replayed", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, idempotencyReplayed: values.idempotencyReplayed, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, idempotencyReplayed: idempotencyReplayed, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("idempotency-replayed")
-            public var idempotencyReplayed: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, idempotencyReplayed: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.idempotencyReplayed = idempotencyReplayed
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Users.Retweets.Reply {
-    public struct DeleteHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func createReply(
+        _ query: XContracts3.Tweets.Search.Stream.Rules.Request.CreateQuery,
+        _ request: XContracts3.Tweets.Search.Stream.Rules.Request.Create
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Tweets.Search.Stream.Rules.Reply.CreateHeaders, X.UpdateRulesResponse> {
+        try await self.contract.tweets.search.stream.rules.create(query, request)
     }
 }

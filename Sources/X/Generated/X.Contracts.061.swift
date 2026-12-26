@@ -1,78 +1,77 @@
-public import Byte
-import Coder_Macros
 public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.DmConversations {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Media: Media.Interface, Sendable {
-        public protocol Interface {
-            func get(dmId: String, mediaId: String, resourceId: String) async throws(X.Failure) -> HTTP.Reply.Message<X.API.DmConversations.Media.Reply.GetHeaders, [Byte]>
-        }
+extension X.Path.Chat.Conversations.Item {
+    public struct Keys: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API.DmConversations.Media: HTTP.Interface {}
-
-extension X.API.DmConversations.Media.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/dm_conversations/media"
-        \.dmId
-        \.mediaId
-        \.resourceId
-    }
-
-    public static var reply: HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.DmConversations.Media.Reply.GetHeaders>, HTTP.Reply.Octets>, X.Failure.Refusal> {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.DmConversations.Media.Reply.GetHeaders.self), HTTP.Reply.Octets()), or: X.Failure.refusal)
-    }
+extension X.Path.Chat.Conversations.Item {
+    public var keys: X.Path.Chat.Conversations.Item.Keys { .init(contract: contract, id: id) }
 }
 
-extension X.API.DmConversations.Media {
-    public enum Reply {}
-}
+extension X.Path.Chat.Conversations.Item.Keys {
+    public func get(
+        keyVersions: X.Joined<String>? = nil,
+        chatConversationKeyFields: X.Joined<XContracts1.Chat.Conversations.Keys.Request.GetQuery.ChatConversationKeyFields>? = nil
+    ) async throws(X.Failure) -> X.GetChatConversationKeysResponse {
+        try await self.contract.chat.conversations.keys.get(
+            id: self.id,
+            XContracts1.Chat.Conversations.Keys.Request.GetQuery(keyVersions: keyVersions, chatConversationKeyFields: chatConversationKeyFields)
+        ).body
+    }
 
-extension X.API.DmConversations.Media.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
+    public func create(
+        conversationKeyVersion: String,
+        conversationParticipantKeys: [X.AddConversationKeysConversationParticipantKeys],
+        actionSignatures: [X.AddConversationKeysActionSignatures]? = nil,
+        base64EncodedKeyRotation: String? = nil,
+        connectedAppConversationKeys: [X.AddConversationKeysConnectedAppConversationKeys]? = nil
+    ) async throws(X.Failure) -> X.AddConversationKeysResponse {
+        try await self.contract.chat.conversations.keys.create(
+            id: self.id,
+            XContracts1.Chat.Conversations.Keys.Request.Create(
+                conversationKeyVersion: conversationKeyVersion,
+                conversationParticipantKeys: conversationParticipantKeys,
+                actionSignatures: actionSignatures,
+                base64EncodedKeyRotation: base64EncodedKeyRotation,
+                connectedAppConversationKeys: connectedAppConversationKeys
+            )
+        ).body
+    }
 
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
+    public func getReply(
+        keyVersions: X.Joined<String>? = nil,
+        chatConversationKeyFields: X.Joined<XContracts1.Chat.Conversations.Keys.Request.GetQuery.ChatConversationKeyFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Keys.Reply.GetHeaders, X.GetChatConversationKeysResponse> {
+        try await self.contract.chat.conversations.keys.get(
+            id: self.id,
+            XContracts1.Chat.Conversations.Keys.Request.GetQuery(keyVersions: keyVersions, chatConversationKeyFields: chatConversationKeyFields)
+        )
+    }
 
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func createReply(
+        conversationKeyVersion: String,
+        conversationParticipantKeys: [X.AddConversationKeysConversationParticipantKeys],
+        actionSignatures: [X.AddConversationKeysActionSignatures]? = nil,
+        base64EncodedKeyRotation: String? = nil,
+        connectedAppConversationKeys: [X.AddConversationKeysConnectedAppConversationKeys]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Keys.Reply.CreateHeaders, X.AddConversationKeysResponse> {
+        try await self.contract.chat.conversations.keys.create(
+            id: self.id,
+            XContracts1.Chat.Conversations.Keys.Request.Create(
+                conversationKeyVersion: conversationKeyVersion,
+                conversationParticipantKeys: conversationParticipantKeys,
+                actionSignatures: actionSignatures,
+                base64EncodedKeyRotation: base64EncodedKeyRotation,
+                connectedAppConversationKeys: connectedAppConversationKeys
+            )
+        )
     }
 }

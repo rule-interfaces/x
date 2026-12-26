@@ -1,217 +1,166 @@
-import Coder_Macros
-public import Form
-import Form_IETF_RFC_4648
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_4648
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-import JSON_IETF_RFC_4648
-public import JSON_Macros
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Chat.Media {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Upload: Upload.Interface, Sendable {
-        public protocol Interface {
-            var initialize: X.API.Chat.Media.Upload.Initialize { get }
-            func append(
-                id: String,
-                _ request: X.API.Chat.Media.Upload.Request.Append
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Media.Upload.Reply.AppendHeaders, X.ChatMediaUploadAppendResponse>
-            func finalize(
-                id: String,
-                _ request: X.API.Chat.Media.Upload.Request.Finalize
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Media.Upload.Reply.FinalizeHeaders, X.ChatMediaUploadFinalizeResponse>
-        }
+extension X.Path.Chat.Conversations {
+    public struct Item: Sendable {
+        package let contract: XContracts.API
+        package let id: String
     }
 }
 
-extension X.API.Chat.Media.Upload: HTTP.Interface {}
-
-extension X.API.Chat.Media.Upload.Append: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/chat/media/upload"
-        \.id
-        "append"
-        HTTP.Body.json(X.API.Chat.Media.Upload.Request.Append.self)
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Media.Upload.Reply.AppendHeaders>, HTTP.Reply.JSON<X.ChatMediaUploadAppendResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Media.Upload.Reply.AppendHeaders.self), HTTP.Reply.JSON(X.ChatMediaUploadAppendResponse.coder)), or: X.Failure.refusal)
-    }
+extension X.Path.Chat.Conversations {
+    public func callAsFunction(_ id: String) -> X.Path.Chat.Conversations.Item { .init(contract: contract, id: id) }
 }
 
-extension X.API.Chat.Media.Upload.Finalize: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/chat/media/upload"
-        \.id
-        "finalize"
-        HTTP.Body.json(X.API.Chat.Media.Upload.Request.Finalize.self)
+extension X.Path.Chat.Conversations.Item {
+    public func get(
+        chatConversationFields: X.Joined<XContracts1.Chat.Conversations.Request.GetIdQuery.ChatConversationFields>? = nil,
+        expansions: X.Joined<XContracts1.Chat.Conversations.Request.GetIdQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts1.Chat.Conversations.Request.GetIdQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> X.GetChatConversationResponse {
+        try await self.contract.chat.conversations.get(
+            id: self.id,
+            XContracts1.Chat.Conversations.Request.GetIdQuery(chatConversationFields: chatConversationFields, expansions: expansions, userFields: userFields)
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Media.Upload.Reply.FinalizeHeaders>, HTTP.Reply.JSON<X.ChatMediaUploadFinalizeResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Media.Upload.Reply.FinalizeHeaders.self), HTTP.Reply.JSON(X.ChatMediaUploadFinalizeResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Chat.Media.Upload {
-    public enum Request {}
-}
-
-extension X.API.Chat.Media.Upload.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Append: Hashable, Sendable, JSON.Coded {
-        public var conversationId: String
-        public var media: X.API.Chat.Media.Upload.Request.Append.Media
-        public var mediaHashKey: String
-        public var segmentIndex: Int64
-
-        public init(conversationId: String, media: X.API.Chat.Media.Upload.Request.Append.Media, mediaHashKey: String, segmentIndex: Int64) {
-            self.conversationId = conversationId
-            self.media = media
-            self.mediaHashKey = mediaHashKey
-            self.segmentIndex = segmentIndex
-        }
-    }
-}
-
-extension X.API.Chat.Media.Upload.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Finalize: Hashable, Sendable, JSON.Coded {
-        public var conversationId: String
-        public var mediaHashKey: String
-        public var numParts: String
-        public var messageId: String?
-        public var ttlMsec: String?
-
-        public init(conversationId: String, mediaHashKey: String, numParts: String, messageId: String? = nil, ttlMsec: String? = nil) {
-            self.conversationId = conversationId
-            self.mediaHashKey = mediaHashKey
-            self.numParts = numParts
-            self.messageId = messageId
-            self.ttlMsec = ttlMsec
-        }
-    }
-}
-
-extension X.API.Chat.Media.Upload {
-    public enum Reply {}
-}
-
-extension X.API.Chat.Media.Upload.Reply {
-    public struct AppendHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Chat.Media.Upload.Reply {
-    public struct FinalizeHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Chat.Media.Upload.Request.Append {
-    public enum Media: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case textValue(IETF.RFC.`4648`.Base64.Bytes)
-        case other(JSON)
-        public static var coder: X.Alternatives<Self> {
-            .init(
-                read: { (json: JSON) throws(JSON.Error) in
-                    if json.isString {
-                        do throws(JSON.Error) { return .text(try String.coder.parse(json: json)) } catch {}
-                    }
-                    if json.isString { return .textValue(try IETF.RFC.`4648`.Base64.Bytes.coder.parse(json: json)) }
-                    return .other(json)
-                },
-                write: { (value: Self) throws(JSON.Error) in
-                    switch value {
-                    case .text(let value): try String.coder.json(value)
-                    case .textValue(let value): try IETF.RFC.`4648`.Base64.Bytes.coder.json(value)
-                    case .other(let value): value
-                    }
-                }
+    public func replace(
+        conversationKeyVersion: String,
+        modifiedFields: [XContracts1.Chat.Conversations.Request.Replace.ModifiedFields],
+        actionSignatures: [X.UpdateChatGroupActionSignatures]? = nil,
+        base64EncodedKeyRotation: String? = nil,
+        conversationParticipantKeys: [X.UpdateChatGroupConversationParticipantKeys]? = nil,
+        groupAvatarUrl: String? = nil,
+        groupDescription: String? = nil,
+        groupName: String? = nil,
+        rotatedPmkBundle: [X.UpdateChatGroupRotatedPmkBundle]? = nil
+    ) async throws(X.Failure) -> X.UpdateChatGroupResponse {
+        try await self.contract.chat.conversations.replace(
+            id: self.id,
+            XContracts1.Chat.Conversations.Request.Replace(
+                conversationKeyVersion: conversationKeyVersion,
+                modifiedFields: modifiedFields,
+                actionSignatures: actionSignatures,
+                base64EncodedKeyRotation: base64EncodedKeyRotation,
+                conversationParticipantKeys: conversationParticipantKeys,
+                groupAvatarUrl: groupAvatarUrl,
+                groupDescription: groupDescription,
+                groupName: groupName,
+                rotatedPmkBundle: rotatedPmkBundle
             )
-        }
+        ).body
+    }
+
+    public func delete(actionSignatures: [X.DeleteChatConversationLegacyActionSignatures]? = nil) async throws(X.Failure) -> X.DeleteChatConversationLegacyResponse {
+        try await self.contract.chat.conversations.delete(id: self.id, XContracts1.Chat.Conversations.Request.Delete(actionSignatures: actionSignatures)).body
+    }
+
+    public func deleteId(actionSignatures: [X.DeleteChatConversationActionSignatures]? = nil) async throws(X.Failure) -> X.DeleteChatConversationResponse {
+        try await self.contract.chat.conversations.deleteId(id: self.id, XContracts1.Chat.Conversations.Request.DeleteId(actionSignatures: actionSignatures)).body
+    }
+
+    public func mute(actionSignatures: [X.MuteChatConversationActionSignatures]? = nil) async throws(X.Failure) -> X.MuteChatConversationResponse {
+        try await self.contract.chat.conversations.mute(id: self.id, XContracts1.Chat.Conversations.Request.Mute(actionSignatures: actionSignatures)).body
+    }
+
+    public func read(actionSignatures: [X.MarkChatConversationReadActionSignatures]? = nil) async throws(X.Failure) -> X.MarkChatConversationReadResponse {
+        try await self.contract.chat.conversations.read(id: self.id, XContracts1.Chat.Conversations.Request.Read(actionSignatures: actionSignatures)).body
+    }
+
+    public func typing() async throws(X.Failure) -> X.SendChatTypingIndicatorResponse { try await self.contract.chat.conversations.typing(id: self.id).body }
+
+    public func unarchive(actionSignatures: [X.UnarchiveChatConversationActionSignatures]? = nil) async throws(X.Failure) -> X.UnarchiveChatConversationResponse {
+        try await self.contract.chat.conversations.unarchive(id: self.id, XContracts1.Chat.Conversations.Request.Unarchive(actionSignatures: actionSignatures)).body
+    }
+
+    public func unmute(actionSignatures: [X.UnmuteChatConversationActionSignatures]? = nil) async throws(X.Failure) -> X.UnmuteChatConversationResponse {
+        try await self.contract.chat.conversations.unmute(id: self.id, XContracts1.Chat.Conversations.Request.Unmute(actionSignatures: actionSignatures)).body
+    }
+
+    public func unread() async throws(X.Failure) -> X.MarkChatConversationUnreadResponse { try await self.contract.chat.conversations.unread(id: self.id).body }
+
+    public func getReply(
+        chatConversationFields: X.Joined<XContracts1.Chat.Conversations.Request.GetIdQuery.ChatConversationFields>? = nil,
+        expansions: X.Joined<XContracts1.Chat.Conversations.Request.GetIdQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts1.Chat.Conversations.Request.GetIdQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.GetIdHeaders, X.GetChatConversationResponse> {
+        try await self.contract.chat.conversations.get(
+            id: self.id,
+            XContracts1.Chat.Conversations.Request.GetIdQuery(chatConversationFields: chatConversationFields, expansions: expansions, userFields: userFields)
+        )
+    }
+
+    public func replaceReply(
+        conversationKeyVersion: String,
+        modifiedFields: [XContracts1.Chat.Conversations.Request.Replace.ModifiedFields],
+        actionSignatures: [X.UpdateChatGroupActionSignatures]? = nil,
+        base64EncodedKeyRotation: String? = nil,
+        conversationParticipantKeys: [X.UpdateChatGroupConversationParticipantKeys]? = nil,
+        groupAvatarUrl: String? = nil,
+        groupDescription: String? = nil,
+        groupName: String? = nil,
+        rotatedPmkBundle: [X.UpdateChatGroupRotatedPmkBundle]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.ReplaceHeaders, X.UpdateChatGroupResponse> {
+        try await self.contract.chat.conversations.replace(
+            id: self.id,
+            XContracts1.Chat.Conversations.Request.Replace(
+                conversationKeyVersion: conversationKeyVersion,
+                modifiedFields: modifiedFields,
+                actionSignatures: actionSignatures,
+                base64EncodedKeyRotation: base64EncodedKeyRotation,
+                conversationParticipantKeys: conversationParticipantKeys,
+                groupAvatarUrl: groupAvatarUrl,
+                groupDescription: groupDescription,
+                groupName: groupName,
+                rotatedPmkBundle: rotatedPmkBundle
+            )
+        )
+    }
+
+    public func deleteReply(
+        actionSignatures: [X.DeleteChatConversationLegacyActionSignatures]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.DeleteHeaders, X.DeleteChatConversationLegacyResponse> {
+        try await self.contract.chat.conversations.delete(id: self.id, XContracts1.Chat.Conversations.Request.Delete(actionSignatures: actionSignatures))
+    }
+
+    public func deleteIdReply(
+        actionSignatures: [X.DeleteChatConversationActionSignatures]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.DeleteIdHeaders, X.DeleteChatConversationResponse> {
+        try await self.contract.chat.conversations.deleteId(id: self.id, XContracts1.Chat.Conversations.Request.DeleteId(actionSignatures: actionSignatures))
+    }
+
+    public func muteReply(
+        actionSignatures: [X.MuteChatConversationActionSignatures]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.MuteHeaders, X.MuteChatConversationResponse> {
+        try await self.contract.chat.conversations.mute(id: self.id, XContracts1.Chat.Conversations.Request.Mute(actionSignatures: actionSignatures))
+    }
+
+    public func readReply(
+        actionSignatures: [X.MarkChatConversationReadActionSignatures]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.ReadHeaders, X.MarkChatConversationReadResponse> {
+        try await self.contract.chat.conversations.read(id: self.id, XContracts1.Chat.Conversations.Request.Read(actionSignatures: actionSignatures))
+    }
+
+    public func typingReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.TypingHeaders, X.SendChatTypingIndicatorResponse> {
+        try await self.contract.chat.conversations.typing(id: self.id)
+    }
+
+    public func unarchiveReply(
+        actionSignatures: [X.UnarchiveChatConversationActionSignatures]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.UnarchiveHeaders, X.UnarchiveChatConversationResponse> {
+        try await self.contract.chat.conversations.unarchive(id: self.id, XContracts1.Chat.Conversations.Request.Unarchive(actionSignatures: actionSignatures))
+    }
+
+    public func unmuteReply(
+        actionSignatures: [X.UnmuteChatConversationActionSignatures]? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.UnmuteHeaders, X.UnmuteChatConversationResponse> {
+        try await self.contract.chat.conversations.unmute(id: self.id, XContracts1.Chat.Conversations.Request.Unmute(actionSignatures: actionSignatures))
+    }
+
+    public func unreadReply() async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Chat.Conversations.Reply.UnreadHeaders, X.MarkChatConversationUnreadResponse> {
+        try await self.contract.chat.conversations.unread(id: self.id)
     }
 }

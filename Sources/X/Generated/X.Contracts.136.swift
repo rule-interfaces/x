@@ -1,190 +1,109 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-import JSON
+public import X_Contracts_2
+public import X_Types
+public import X_Types_1
 
-extension X.API.Tweets.Search {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Webhooks: Webhooks.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(X.Failure) -> HTTP.Reply.Message<X.API.Tweets.Search.Webhooks.Reply.GetHeaders, X.GetWebhooksStreamLinksResponse>
-            func update(webhookId: String) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Tweets.Search.Webhooks.Reply.UpdateHeaders, X.CreateWebhooksStreamLinkResponse>
-            func delete(webhookId: String) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Tweets.Search.Webhooks.Reply.DeleteHeaders, X.DeleteWebhooksStreamLinkResponse>
-        }
+extension X.Path.Posts {
+    public struct Drafts: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Tweets.Search.Webhooks: HTTP.Interface {}
-
-extension X.API.Tweets.Search.Webhooks.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/tweets/search/webhooks"
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Tweets.Search.Webhooks.Reply.GetHeaders>, HTTP.Reply.JSON<X.GetWebhooksStreamLinksResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Tweets.Search.Webhooks.Reply.GetHeaders.self), HTTP.Reply.JSON(X.GetWebhooksStreamLinksResponse.coder)), or: X.Failure.refusal)
-    }
+extension X.Path.Posts {
+    public var drafts: X.Path.Posts.Drafts { .init(contract: contract) }
 }
 
-extension X.API.Tweets.Search.Webhooks.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/tweets/search/webhooks"
-        \.webhookId
+extension X.Path.Posts.Drafts {
+    public func get(maxResults: Int32? = nil, paginationToken: String? = nil) async throws(X.Failure) -> X.GetPostDraftsResponse {
+        try await self.contract.posts.drafts.get(XContracts2.Posts.Drafts.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken)).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Tweets.Search.Webhooks.Reply.UpdateHeaders>, HTTP.Reply.JSON<X.CreateWebhooksStreamLinkResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Tweets.Search.Webhooks.Reply.UpdateHeaders.self), HTTP.Reply.JSON(X.CreateWebhooksStreamLinkResponse.coder)), or: X.Failure.refusal)
+    public func create(
+        cardUri: String? = nil,
+        clip: X.CreatePostDraftClip? = nil,
+        communityId: String? = nil,
+        directMessageDeepLink: String? = nil,
+        editOptions: X.CreatePostDraftEditOptions? = nil,
+        forSuperFollowersOnly: Bool? = nil,
+        geo: X.CreatePostDraftGeo? = nil,
+        madeWithAi: Bool? = nil,
+        media: X.CreatePostDraftMedia? = nil,
+        nullcast: Bool? = nil,
+        paidPartnership: Bool? = nil,
+        poll: X.CreatePostDraftPoll? = nil,
+        quoteTweetId: String? = nil,
+        reply: X.CreatePostDraftReply? = nil,
+        replySettings: XContracts2.Posts.Drafts.Request.Create.ReplySettings? = nil,
+        shareWithFollowers: Bool? = nil,
+        text: String? = nil
+    ) async throws(X.Failure) -> X.CreatePostDraftResponse {
+        try await self.contract.posts.drafts.create(
+            XContracts2.Posts.Drafts.Request.Create(
+                cardUri: cardUri,
+                clip: clip,
+                communityId: communityId,
+                directMessageDeepLink: directMessageDeepLink,
+                editOptions: editOptions,
+                forSuperFollowersOnly: forSuperFollowersOnly,
+                geo: geo,
+                madeWithAi: madeWithAi,
+                media: media,
+                nullcast: nullcast,
+                paidPartnership: paidPartnership,
+                poll: poll,
+                quoteTweetId: quoteTweetId,
+                reply: reply,
+                replySettings: replySettings,
+                shareWithFollowers: shareWithFollowers,
+                text: text
+            )
+        ).body
     }
-}
 
-extension X.API.Tweets.Search.Webhooks.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "2/tweets/search/webhooks"
-        \.webhookId
+    public func getReply(maxResults: Int32? = nil, paginationToken: String? = nil) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.Posts.Drafts.Reply.GetHeaders, X.GetPostDraftsResponse> {
+        try await self.contract.posts.drafts.get(XContracts2.Posts.Drafts.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken))
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Tweets.Search.Webhooks.Reply.DeleteHeaders>, HTTP.Reply.JSON<X.DeleteWebhooksStreamLinkResponse.Codec>>, X.Failure.Refusal
-        >
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Tweets.Search.Webhooks.Reply.DeleteHeaders.self), HTTP.Reply.JSON(X.DeleteWebhooksStreamLinkResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Tweets.Search.Webhooks {
-    public enum Reply {}
-}
-
-extension X.API.Tweets.Search.Webhooks.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Tweets.Search.Webhooks.Reply {
-    public struct UpdateHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Tweets.Search.Webhooks.Reply {
-    public struct DeleteHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func createReply(
+        cardUri: String? = nil,
+        clip: X.CreatePostDraftClip? = nil,
+        communityId: String? = nil,
+        directMessageDeepLink: String? = nil,
+        editOptions: X.CreatePostDraftEditOptions? = nil,
+        forSuperFollowersOnly: Bool? = nil,
+        geo: X.CreatePostDraftGeo? = nil,
+        madeWithAi: Bool? = nil,
+        media: X.CreatePostDraftMedia? = nil,
+        nullcast: Bool? = nil,
+        paidPartnership: Bool? = nil,
+        poll: X.CreatePostDraftPoll? = nil,
+        quoteTweetId: String? = nil,
+        reply: X.CreatePostDraftReply? = nil,
+        replySettings: XContracts2.Posts.Drafts.Request.Create.ReplySettings? = nil,
+        shareWithFollowers: Bool? = nil,
+        text: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts2.Posts.Drafts.Reply.CreateHeaders, X.CreatePostDraftResponse> {
+        try await self.contract.posts.drafts.create(
+            XContracts2.Posts.Drafts.Request.Create(
+                cardUri: cardUri,
+                clip: clip,
+                communityId: communityId,
+                directMessageDeepLink: directMessageDeepLink,
+                editOptions: editOptions,
+                forSuperFollowersOnly: forSuperFollowersOnly,
+                geo: geo,
+                madeWithAi: madeWithAi,
+                media: media,
+                nullcast: nullcast,
+                paidPartnership: paidPartnership,
+                poll: poll,
+                quoteTweetId: quoteTweetId,
+                reply: reply,
+                replySettings: replySettings,
+                shareWithFollowers: shareWithFollowers,
+                text: text
+            )
+        )
     }
 }

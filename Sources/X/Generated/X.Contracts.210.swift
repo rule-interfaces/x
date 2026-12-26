@@ -1,46 +1,42 @@
 public import HTTP
 public import HTTP_Router_Reply
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.Path {
-    public struct Trends: Sendable {
-        let contract: X.API
-        public var by: X.Path.Trends.By { .init(contract: contract) }
-        public var locations: X.Path.Trends.Locations { .init(contract: contract) }
+extension X.Path.Users.Item {
+    public struct Broadcasts: Sendable {
+        package let contract: XContracts.API
+        package let id: String
+    }
+}
 
-        public struct By: Sendable {
-            let contract: X.API
-            public var woeid: X.Path.Trends.By.Woeid { .init(contract: contract) }
-            public func woeid(_ woeid: Int64) -> X.Path.Trends.By.WoeidStep { .init(contract: contract, woeid: woeid) }
+extension X.Path.Users.Item {
+    public var broadcasts: X.Path.Users.Item.Broadcasts { .init(contract: contract, id: id) }
+}
 
-            public struct Woeid: Sendable {
-                let contract: X.API
-            }
+extension X.Path.Users.Item.Broadcasts {
+    public func get(paginationToken: String? = nil) async throws(X.Failure) -> X.ListUserBroadcastsResponse {
+        try await self.contract.users.broadcasts.get(id: self.id, XContracts3.Users.Broadcasts.Request.GetIdQuery(paginationToken: paginationToken)).body
+    }
 
-            public struct WoeidStep: Sendable {
-                let contract: X.API
-                let woeid: Int64
-                public func get(maxTrends: Int64? = nil, trendFields: X.Joined<X.API.Trends.By.Woeid.Request.GetQuery.TrendFields>? = nil) async throws(X.Failure) -> X.GetTrendsByWoeidResponse {
-                    try await self.contract.trends.by.woeid.get(woeid: self.woeid, X.API.Trends.By.Woeid.Request.GetQuery(maxTrends: maxTrends, trendFields: trendFields)).body
-                }
-                public func getReply(
-                    maxTrends: Int64? = nil,
-                    trendFields: X.Joined<X.API.Trends.By.Woeid.Request.GetQuery.TrendFields>? = nil
-                ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Trends.By.Woeid.Reply.GetHeaders, X.GetTrendsByWoeidResponse> {
-                    try await self.contract.trends.by.woeid.get(woeid: self.woeid, X.API.Trends.By.Woeid.Request.GetQuery(maxTrends: maxTrends, trendFields: trendFields))
-                }
-            }
-        }
+    public func create(
+        sourceId: String,
+        isLowLatency: XContracts3.Users.Broadcasts.Request.Create.IsLowLatency? = nil,
+        region: String? = nil
+    ) async throws(X.Failure) -> X.CreateUserBroadcastResponse {
+        try await self.contract.users.broadcasts.create(id: self.id, XContracts3.Users.Broadcasts.Request.Create(sourceId: sourceId, isLowLatency: isLowLatency, region: region)).body
+    }
 
-        public struct Locations: Sendable {
-            let contract: X.API
-            public func get(trendLocationFields: X.Joined<X.API.Trends.Locations.Request.GetQuery.TrendLocationFields>? = nil) async throws(X.Failure) -> X.GetTrendsLocationsResponse {
-                try await self.contract.trends.locations.get(X.API.Trends.Locations.Request.GetQuery(trendLocationFields: trendLocationFields)).body
-            }
-            public func getReply(
-                trendLocationFields: X.Joined<X.API.Trends.Locations.Request.GetQuery.TrendLocationFields>? = nil
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Trends.Locations.Reply.GetHeaders, X.GetTrendsLocationsResponse> {
-                try await self.contract.trends.locations.get(X.API.Trends.Locations.Request.GetQuery(trendLocationFields: trendLocationFields))
-            }
-        }
+    public func getReply(paginationToken: String? = nil) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.Broadcasts.Reply.GetIdQueryHeaders, X.ListUserBroadcastsResponse> {
+        try await self.contract.users.broadcasts.get(id: self.id, XContracts3.Users.Broadcasts.Request.GetIdQuery(paginationToken: paginationToken))
+    }
+
+    public func createReply(
+        sourceId: String,
+        isLowLatency: XContracts3.Users.Broadcasts.Request.Create.IsLowLatency? = nil,
+        region: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.Broadcasts.Reply.CreateHeaders, X.CreateUserBroadcastResponse> {
+        try await self.contract.users.broadcasts.create(id: self.id, XContracts3.Users.Broadcasts.Request.Create(sourceId: sourceId, isLowLatency: isLowLatency, region: region))
     }
 }

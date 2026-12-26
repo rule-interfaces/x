@@ -1,66 +1,45 @@
+public import Form
 public import HTTP
 public import HTTP_Router_Reply
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.Path {
-    public struct SourceUser: Sendable {
-        let contract: X.API
-        let sourceUserId: String
-        public var blocking: X.Path.SourceUser.Blocking { .init(contract: contract, sourceUserId: sourceUserId) }
-        public var following: X.Path.SourceUser.Following { .init(contract: contract, sourceUserId: sourceUserId) }
-        public var muting: X.Path.SourceUser.Muting { .init(contract: contract, sourceUserId: sourceUserId) }
+extension X.Path.Users.Item {
+    public struct ListMemberships: Sendable {
+        package let contract: XContracts.API
+        package let id: String
+    }
+}
 
-        public struct Blocking: Sendable {
-            let contract: X.API
-            let sourceUserId: String
-            public func callAsFunction(_ targetUserId: String) -> X.Path.SourceUser.Blocking.Item { .init(contract: contract, sourceUserId: sourceUserId, targetUserId: targetUserId) }
+extension X.Path.Users.Item {
+    public var listMemberships: X.Path.Users.Item.ListMemberships { .init(contract: contract, id: id) }
+}
 
-            public struct Item: Sendable {
-                let contract: X.API
-                let sourceUserId: String
-                let targetUserId: String
-                public func delete() async throws(X.Failure) -> X.UsersIdUnblockResponse {
-                    try await self.contract.users.blocking.delete(sourceUserId: self.sourceUserId, targetUserId: self.targetUserId).body
-                }
-                public func deleteReply() async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Blocking.Reply.DeleteHeaders, X.UsersIdUnblockResponse> {
-                    try await self.contract.users.blocking.delete(sourceUserId: self.sourceUserId, targetUserId: self.targetUserId)
-                }
-            }
-        }
+extension X.Path.Users.Item.ListMemberships {
+    public func get(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        listFields: X.Joined<XContracts3.Users.ListMemberships.Request.GetQuery.ListFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts3.Users.ListMemberships.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> X.GetUsersListMembershipsResponse {
+        try await self.contract.users.listMemberships.get(
+            id: self.id,
+            XContracts3.Users.ListMemberships.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken, listFields: listFields, expansions: expansions, userFields: userFields)
+        ).body
+    }
 
-        public struct Following: Sendable {
-            let contract: X.API
-            let sourceUserId: String
-            public func callAsFunction(_ targetUserId: String) -> X.Path.SourceUser.Following.Item { .init(contract: contract, sourceUserId: sourceUserId, targetUserId: targetUserId) }
-
-            public struct Item: Sendable {
-                let contract: X.API
-                let sourceUserId: String
-                let targetUserId: String
-                public func delete() async throws(X.Failure) -> X.UnfollowUserResponse {
-                    try await self.contract.users.following.delete(sourceUserId: self.sourceUserId, targetUserId: self.targetUserId).body
-                }
-                public func deleteReply() async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Following.Reply.DeleteHeaders, X.UnfollowUserResponse> {
-                    try await self.contract.users.following.delete(sourceUserId: self.sourceUserId, targetUserId: self.targetUserId)
-                }
-            }
-        }
-
-        public struct Muting: Sendable {
-            let contract: X.API
-            let sourceUserId: String
-            public func callAsFunction(_ targetUserId: String) -> X.Path.SourceUser.Muting.Item { .init(contract: contract, sourceUserId: sourceUserId, targetUserId: targetUserId) }
-
-            public struct Item: Sendable {
-                let contract: X.API
-                let sourceUserId: String
-                let targetUserId: String
-                public func delete() async throws(X.Failure) -> X.UnmuteUserResponse {
-                    try await self.contract.users.muting.delete(sourceUserId: self.sourceUserId, targetUserId: self.targetUserId).body
-                }
-                public func deleteReply() async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Muting.Reply.DeleteHeaders, X.UnmuteUserResponse> {
-                    try await self.contract.users.muting.delete(sourceUserId: self.sourceUserId, targetUserId: self.targetUserId)
-                }
-            }
-        }
+    public func getReply(
+        maxResults: Int32? = nil,
+        paginationToken: String? = nil,
+        listFields: X.Joined<XContracts3.Users.ListMemberships.Request.GetQuery.ListFields>? = nil,
+        expansions: X.Joined<String>? = nil,
+        userFields: X.Joined<XContracts3.Users.ListMemberships.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Users.ListMemberships.Reply.GetHeaders, X.GetUsersListMembershipsResponse> {
+        try await self.contract.users.listMemberships.get(
+            id: self.id,
+            XContracts3.Users.ListMemberships.Request.GetQuery(maxResults: maxResults, paginationToken: paginationToken, listFields: listFields, expansions: expansions, userFields: userFields)
+        )
     }
 }

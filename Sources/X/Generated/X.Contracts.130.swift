@@ -1,14 +1,11 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import X_Types_1
 
-extension X.API.Tweets {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Sample10: Sample10.Interface, Sendable {
-        public protocol Interface {
-            var stream: X.API.Tweets.Sample10.Stream { get }
-        }
+extension X.Path.Notes {
+    public struct Search: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Tweets.Sample10: HTTP.Interface {}
+extension X.Path.Notes {
+    public var search: X.Path.Notes.Search { .init(contract: contract) }
+}

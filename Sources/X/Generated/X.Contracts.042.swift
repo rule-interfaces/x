@@ -1,109 +1,112 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
+public import Coder
+import Form_IETF_RFC_3339
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import IETF_RFC_3339
+public import X_Contracts_1
+public import X_Types
+public import X_Types_1
 
-extension X.API.Chat.Conversations {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct MessageTtl: MessageTtl.Interface, Sendable {
-        public protocol Interface {
-            var remove: X.API.Chat.Conversations.MessageTtl.Remove { get }
-            func replace(
-                id: String,
-                _ request: X.API.Chat.Conversations.MessageTtl.Request.Replace
-            ) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Chat.Conversations.MessageTtl.Reply.ReplaceHeaders, X.UpdateChatConversationMessageTtlResponse>
-        }
+extension X.Path.Calls {
+    public struct Scheduled: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Chat.Conversations.MessageTtl: HTTP.Interface {}
+extension X.Path.Calls {
+    public var scheduled: X.Path.Calls.Scheduled { .init(contract: contract) }
+}
 
-extension X.API.Chat.Conversations.MessageTtl.Replace: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .put
-        "2/chat/conversations"
-        \.id
-        "message_ttl"
-        HTTP.Body.json(X.API.Chat.Conversations.MessageTtl.Request.Replace.self)
+extension X.Path.Calls.Scheduled {
+    public func get(
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        maxResults: Int32? = nil,
+        scheduledCallFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.ScheduledCallFields>? = nil,
+        expansions: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.Expansions>? = nil,
+        callFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.CallFields>? = nil,
+        userFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> X.ListScheduledCallsResponse {
+        try await self.contract.calls.scheduled.get(
+            XContracts1.Calls.Scheduled.Request.GetQuery(
+                startTime: startTime,
+                endTime: endTime,
+                maxResults: maxResults,
+                scheduledCallFields: scheduledCallFields,
+                expansions: expansions,
+                callFields: callFields,
+                userFields: userFields
+            )
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<
-            HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Chat.Conversations.MessageTtl.Reply.ReplaceHeaders>, HTTP.Reply.JSON<X.UpdateChatConversationMessageTtlResponse.Codec>>,
-            X.Failure.Refusal
-        >
-    {
-        .init(
-            HTTP.Reply.Parts(HTTP.Header.reply(X.API.Chat.Conversations.MessageTtl.Reply.ReplaceHeaders.self), HTTP.Reply.JSON(X.UpdateChatConversationMessageTtlResponse.coder)),
-            or: X.Failure.refusal
+    public func create(
+        startTime: String,
+        description: String? = nil,
+        durationMinutes: Int64? = nil,
+        inviteeIds: [String]? = nil,
+        notifyInvitees: Bool? = nil,
+        recurrence: String? = nil,
+        timeZone: String? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> X.ScheduleCallResponse {
+        try await self.contract.calls.scheduled.create(
+            XContracts1.Calls.Scheduled.Request.Create(
+                startTime: startTime,
+                description: description,
+                durationMinutes: durationMinutes,
+                inviteeIds: inviteeIds,
+                notifyInvitees: notifyInvitees,
+                recurrence: recurrence,
+                timeZone: timeZone,
+                title: title
+            )
+        ).body
+    }
+
+    public func getReply(
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        maxResults: Int32? = nil,
+        scheduledCallFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.ScheduledCallFields>? = nil,
+        expansions: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.Expansions>? = nil,
+        callFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.CallFields>? = nil,
+        userFields: X.Joined<XContracts1.Calls.Scheduled.Request.GetQuery.UserFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Scheduled.Reply.GetQueryHeaders, X.ListScheduledCallsResponse> {
+        try await self.contract.calls.scheduled.get(
+            XContracts1.Calls.Scheduled.Request.GetQuery(
+                startTime: startTime,
+                endTime: endTime,
+                maxResults: maxResults,
+                scheduledCallFields: scheduledCallFields,
+                expansions: expansions,
+                callFields: callFields,
+                userFields: userFields
+            )
         )
     }
-}
 
-extension X.API.Chat.Conversations.MessageTtl {
-    public enum Request {}
-}
-
-extension X.API.Chat.Conversations.MessageTtl.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Replace: Hashable, Sendable, JSON.Coded {
-        public var messageTtlMs: String
-        public var actionSignatures: [X.UpdateChatConversationMessageTtlActionSignatures]?
-
-        public init(messageTtlMs: String, actionSignatures: [X.UpdateChatConversationMessageTtlActionSignatures]? = nil) {
-            self.messageTtlMs = messageTtlMs
-            self.actionSignatures = actionSignatures
-        }
-    }
-}
-
-extension X.API.Chat.Conversations.MessageTtl {
-    public enum Reply {}
-}
-
-extension X.API.Chat.Conversations.MessageTtl.Reply {
-    public struct ReplaceHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
+    public func createReply(
+        startTime: String,
+        description: String? = nil,
+        durationMinutes: Int64? = nil,
+        inviteeIds: [String]? = nil,
+        notifyInvitees: Bool? = nil,
+        recurrence: String? = nil,
+        timeZone: String? = nil,
+        title: String? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts1.Calls.Scheduled.Reply.CreateHeaders, X.ScheduleCallResponse> {
+        try await self.contract.calls.scheduled.create(
+            XContracts1.Calls.Scheduled.Request.Create(
+                startTime: startTime,
+                description: description,
+                durationMinutes: durationMinutes,
+                inviteeIds: inviteeIds,
+                notifyInvitees: notifyInvitees,
+                recurrence: recurrence,
+                timeZone: timeZone,
+                title: title
+            )
+        )
     }
 }

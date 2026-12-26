@@ -41,12 +41,24 @@
         }
 
         @Test(.timeLimit(.minutes(1)))
-        func `a part is appended as base64 in JSON with its segment index`() async throws {
+        func `a part is appended as a file part with its segment index`() async throws {
             let wire = Wire()
-            _ = try await X.API(over: wire.client).media.upload.append(id: "77", .init(media: .text("AAEC/w=="), segmentIndex: 2))
+            let media = HTTP.Body.Multipart.File(name: "part.bin", content: "bytes".utf8.map(Byte.init(bitPattern:)))
+            _ = try await X.API(over: wire.client).media.upload.append(id: "77", .init(media: media, segmentIndex: 2))
 
             #expect(wire.request?.target.reference == "/2/media/upload/77/append")
-            #expect(text(wire.request?.content) == #"{"media":"AAEC/w==","segment_index":2}"#)
+            let content = text(wire.request?.content)
+            #expect(content.contains(#"Content-Disposition: form-data; filename="part.bin"; name="media""#))
+            #expect(content.contains("\r\nbytes\r\n"))
+            #expect(content.contains(#"name="segment_index""#))
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a repeated create carries its idempotency key`() async throws {
+            let wire = Wire(#"{"data":{"id":"1","text":"a"}}"#)
+            _ = try await X.API(over: wire.client).tweets.create(.init(idempotencyKey: "once"), .init(text: "a"))
+
+            #expect(wire.request?.headers[try HTTP.Field.Name("Idempotency-Key")].first?.text == "once")
         }
 
         @Test(.timeLimit(.minutes(1)))
@@ -77,7 +89,7 @@
             await #expect(
                 throws: X.Failure.refused(X.Error(title: "Invalid Request", detail: "Your media IDs are invalid.", type: nil, error: nil), .badRequest)
             ) {
-                try await X.API(over: wire.client).tweets.create(.init(text: "a"))
+                try await X.API(over: wire.client).tweets.create(.init(), .init(text: "a"))
             }
         }
 
@@ -88,7 +100,7 @@
             await #expect(
                 throws: X.Failure.refused(X.Error(title: nil, detail: nil, type: nil, error: nil, message: "Rate limit exceeded"), .init(429))
             ) {
-                try await X.API(over: wire.client).tweets.create(.init(text: "a"))
+                try await X.API(over: wire.client).tweets.create(.init(), .init(text: "a"))
             }
         }
     }

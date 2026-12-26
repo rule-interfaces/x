@@ -1,311 +1,96 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
+public import Coder
+import Form_IETF_RFC_3339
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
 public import HTTP_Router_Reply
-public import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import IETF_RFC_3339
+public import X_Contracts_3
+public import X_Types
+public import X_Types_1
 
-extension X.API.Users {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Muting: Muting.Interface, Sendable {
-        public protocol Interface {
-            func get(id: String, _ query: X.API.Users.Muting.Request.GetQuery) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Muting.Reply.GetHeaders, X.GetUsersMutingResponse>
-            func create(id: String, _ request: X.API.Users.Muting.Request.Create) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Muting.Reply.CreateHeaders, X.MuteUserResponse>
-            func delete(sourceUserId: String, targetUserId: String) async throws(X.Failure) -> HTTP.Reply.Message<X.API.Users.Muting.Reply.DeleteHeaders, X.UnmuteUserResponse>
-        }
+extension X.Path.Tweets.Search {
+    public struct All: Sendable {
+        package let contract: XContracts.API
     }
 }
 
-extension X.API.Users.Muting: HTTP.Interface {}
-
-extension X.API.Users.Muting.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "2/users"
-        \.id
-        "muting"
-        HTTP.Query.form(X.API.Users.Muting.Request.GetQuery.self)
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Users.Muting.Reply.GetHeaders>, HTTP.Reply.JSON<X.GetUsersMutingResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Users.Muting.Reply.GetHeaders.self), HTTP.Reply.JSON(X.GetUsersMutingResponse.coder)), or: X.Failure.refusal)
-    }
+extension X.Path.Tweets.Search {
+    public var all: X.Path.Tweets.Search.All { .init(contract: contract) }
 }
 
-extension X.API.Users.Muting.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "2/users"
-        \.id
-        "muting"
-        HTTP.Body.json(X.API.Users.Muting.Request.Create.self)
+extension X.Path.Tweets.Search.All {
+    public func get(
+        query: String,
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        sinceId: String? = nil,
+        untilId: String? = nil,
+        maxResults: Int32? = nil,
+        nextToken: String? = nil,
+        paginationToken: String? = nil,
+        sortOrder: XContracts3.Tweets.Search.All.Request.GetQuery.SortOrder? = nil,
+        postFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> X.SearchPostsAllResponse {
+        try await self.contract.tweets.search.all.get(
+            XContracts3.Tweets.Search.All.Request.GetQuery(
+                query: query,
+                startTime: startTime,
+                endTime: endTime,
+                sinceId: sinceId,
+                untilId: untilId,
+                maxResults: maxResults,
+                nextToken: nextToken,
+                paginationToken: paginationToken,
+                sortOrder: sortOrder,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        ).body
     }
 
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Users.Muting.Reply.CreateHeaders>, HTTP.Reply.JSON<X.MuteUserResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Users.Muting.Reply.CreateHeaders.self), HTTP.Reply.JSON(X.MuteUserResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Users.Muting.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "2/users"
-        \.sourceUserId
-        "muting"
-        \.targetUserId
-    }
-
-    public static var reply:
-        HTTP.Reply.Answer<HTTP.Reply.Parts<HTTP.Header.Form<HTTP.Router.Response, X.API.Users.Muting.Reply.DeleteHeaders>, HTTP.Reply.JSON<X.UnmuteUserResponse.Codec>>, X.Failure.Refusal>
-    {
-        .init(HTTP.Reply.Parts(HTTP.Header.reply(X.API.Users.Muting.Reply.DeleteHeaders.self), HTTP.Reply.JSON(X.UnmuteUserResponse.coder)), or: X.Failure.refusal)
-    }
-}
-
-extension X.API.Users.Muting {
-    public enum Request {}
-}
-
-extension X.API.Users.Muting.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var maxResults: Int64?
-        public var paginationToken: String?
-        @Named("user.fields")
-        public var userFields: X.Joined<X.API.Users.Muting.Request.GetQuery.UserFields>?
-        public var expansions: X.Joined<X.API.Users.Muting.Request.GetQuery.Expansions>?
-        @Named("post.fields")
-        public var postFields: X.Joined<X.API.Users.Muting.Request.GetQuery.PostFields>?
-
-        public init(
-            maxResults: Int64? = nil,
-            paginationToken: String? = nil,
-            userFields: X.Joined<X.API.Users.Muting.Request.GetQuery.UserFields>? = nil,
-            expansions: X.Joined<X.API.Users.Muting.Request.GetQuery.Expansions>? = nil,
-            postFields: X.Joined<X.API.Users.Muting.Request.GetQuery.PostFields>? = nil
-        ) {
-            self.maxResults = maxResults
-            self.paginationToken = paginationToken
-            self.userFields = userFields
-            self.expansions = expansions
-            self.postFields = postFields
-        }
-    }
-}
-
-extension X.API.Users.Muting.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var targetUserId: String
-
-        public init(targetUserId: String) {
-            self.targetUserId = targetUserId
-        }
-    }
-}
-
-extension X.API.Users.Muting {
-    public enum Reply {}
-}
-
-extension X.API.Users.Muting.Reply {
-    public struct GetHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Users.Muting.Reply {
-    public struct CreateHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Users.Muting.Reply {
-    public struct DeleteHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var apiVersion: String?
-        public var xRequestId: String?
-
-        public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-            self.apiVersion = apiVersion
-            self.xRequestId = xRequestId
-        }
-
-        public static var names: [String] { ["api-version", "x-request-id"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(apiVersion: values.apiVersion, xRequestId: values.xRequestId)
-        }
-
-        public var values: Values { .init(apiVersion: apiVersion, xRequestId: xRequestId) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("api-version")
-            public var apiVersion: String?
-            @Named("x-request-id")
-            public var xRequestId: String?
-
-            public init(apiVersion: String? = nil, xRequestId: String? = nil) {
-                self.apiVersion = apiVersion
-                self.xRequestId = xRequestId
-            }
-        }
-    }
-}
-
-extension X.API.Users.Muting.Request.GetQuery {
-    public enum UserFields: String, Hashable, Sendable, Form.Coded {
-        case activeFollowerCount = "active_follower_count"
-        case confirmedEmail = "confirmed_email"
-        case connectionStatus = "connection_status"
-        case createdAt = "created_at"
-        case description
-        case entities
-        case id
-        case isIdentityVerified = "is_identity_verified"
-        case location
-        case name
-        case orgOnly = "org_only"
-        case parody
-        case profileBannerUrl = "profile_banner_url"
-        case profileImageUrl = "profile_image_url"
-        case protected
-        case publicMetrics = "public_metrics"
-        case receivesYourChat = "receives_your_chat"
-        case receivesYourDm = "receives_your_dm"
-        case subscriberCount = "subscriber_count"
-        case subscribesToYou = "subscribes_to_you"
-        case subscription
-        case subscriptionType = "subscription_type"
-        case url
-        case username
-        case verified
-        case verifiedFollowersCount = "verified_followers_count"
-        case verifiedType = "verified_type"
-        case withheld
-    }
-}
-
-extension X.API.Users.Muting.Request.GetQuery {
-    public enum Expansions: String, Hashable, Sendable, Form.Coded {
-        case affiliation
-        case mostRecentPostId = "most_recent_post_id"
-        case pinnedPostId = "pinned_post_id"
-    }
-}
-
-extension X.API.Users.Muting.Request.GetQuery {
-    public enum PostFields: String, Hashable, Sendable, Form.Coded {
-        case article
-        case articleTitle = "article_title"
-        case attachments
-        case cardUri = "card_uri"
-        case communityId = "community_id"
-        case contextAnnotations = "context_annotations"
-        case conversationId = "conversation_id"
-        case createdAt = "created_at"
-        case displayTextRange = "display_text_range"
-        case editControls = "edit_controls"
-        case entities
-        case geo
-        case id
-        case lang
-        case matchedMediaNotes = "matched_media_notes"
-        case mediaMetadata = "media_metadata"
-        case nonPublicMetrics = "non_public_metrics"
-        case notePost = "note_post"
-        case noteRequestSuggestions = "note_request_suggestions"
-        case organicMetrics = "organic_metrics"
-        case paidPartnership = "paid_partnership"
-        case possiblySensitive = "possibly_sensitive"
-        case promotedMetrics = "promoted_metrics"
-        case publicMetrics = "public_metrics"
-        case replySettings = "reply_settings"
-        case scopes
-        case source
-        case suggestedSourceLinks = "suggested_source_links"
-        case suggestedSourceLinksWithCounts = "suggested_source_links_with_counts"
-        case text
-        case withheld
+    public func getReply(
+        query: String,
+        startTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        endTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>? = nil,
+        sinceId: String? = nil,
+        untilId: String? = nil,
+        maxResults: Int32? = nil,
+        nextToken: String? = nil,
+        paginationToken: String? = nil,
+        sortOrder: XContracts3.Tweets.Search.All.Request.GetQuery.SortOrder? = nil,
+        postFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.PostFields>? = nil,
+        expansions: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.Expansions>? = nil,
+        userFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.UserFields>? = nil,
+        mediaFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.MediaFields>? = nil,
+        pollFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.PollFields>? = nil,
+        placeFields: X.Joined<XContracts3.Tweets.Search.All.Request.GetQuery.PlaceFields>? = nil
+    ) async throws(X.Failure) -> HTTP.Reply.Message<XContracts3.Tweets.Search.All.Reply.GetHeaders, X.SearchPostsAllResponse> {
+        try await self.contract.tweets.search.all.get(
+            XContracts3.Tweets.Search.All.Request.GetQuery(
+                query: query,
+                startTime: startTime,
+                endTime: endTime,
+                sinceId: sinceId,
+                untilId: untilId,
+                maxResults: maxResults,
+                nextToken: nextToken,
+                paginationToken: paginationToken,
+                sortOrder: sortOrder,
+                postFields: postFields,
+                expansions: expansions,
+                userFields: userFields,
+                mediaFields: mediaFields,
+                pollFields: pollFields,
+                placeFields: placeFields
+            )
+        )
     }
 }
