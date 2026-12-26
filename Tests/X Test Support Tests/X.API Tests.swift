@@ -8,17 +8,13 @@
     import IETF_RFC_9110
     import Testing
     import X
+    import X_Test_Support
 
-    extension X.API {
-        @Suite
-        struct Test {
-            @Suite
-            struct Unit {}
-        }
-    }
+    @Suite
+    struct `X.API Tests` {}
 
-    extension X.API.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+    extension `X.API Tests` {
+        @Test
         func `the account is read at users me with its fields joined by commas`() async throws {
             let wire = Wire(#"{"data":{"id":"7","username":"ada","name":"Ada","confirmed_email":"ada@example.com"}}"#)
             let user = try await X.API(over: wire.client).users.me.get(.init(userFields: [.confirmedEmail, .profileImageUrl])).body.data
@@ -28,7 +24,7 @@
             #expect(wire.request?.target.reference == "/2/users/me?user.fields=confirmed_email,profile_image_url")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `an upload begins with its type, size and category as JSON`() async throws {
             let wire = Wire(#"{"data":{"id":"77","media_key":"7_77"}}"#)
             let media = try await X.API(over: wire.client).media.upload.initialize
@@ -40,20 +36,22 @@
             #expect(text(wire.request?.content) == #"{"media_category":"tweet_video","media_type":"video/mp4","total_bytes":3}"#)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a part is appended as a file part with its segment index`() async throws {
             let wire = Wire()
             let media = HTTP.Body.Multipart.File(name: "part.bin", content: "bytes".utf8.map(Byte.init(bitPattern:)))
             _ = try await X.API(over: wire.client).media.upload.append(id: "77", .init(media: media, segmentIndex: 2))
 
             #expect(wire.request?.target.reference == "/2/media/upload/77/append")
-            let content = text(wire.request?.content)
-            #expect(content.contains(#"Content-Disposition: form-data; filename="part.bin"; name="media""#))
-            #expect(content.contains("\r\nbytes\r\n"))
-            #expect(content.contains(#"name="segment_index""#))
+            #expect(
+                text(wire.request?.content)
+                    == "--form-data-boundary\r\nContent-Disposition: form-data; name=\"segment_index\"\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n2\r\n"
+                    + "--form-data-boundary\r\nContent-Disposition: form-data; filename=\"part.bin\"; name=\"media\"\r\n\r\nbytes\r\n"
+                    + "--form-data-boundary--\r\n"
+            )
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a repeated create carries its idempotency key`() async throws {
             let wire = Wire(#"{"data":{"id":"1","text":"a"}}"#)
             _ = try await X.API(over: wire.client).tweets.create(.init(idempotencyKey: "once"), .init(text: "a"))
@@ -61,7 +59,7 @@
             #expect(wire.request?.headers[try HTTP.Field.Name("Idempotency-Key")].first?.text == "once")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `the state of an upload is asked with the id and the command, and reads why X failed it`() async throws {
             let wire = Wire(#"{"data":{"id":"77","processing_info":{"state":"failed","error":{"code":1,"message":"Unsupported codec"}}}}"#)
             let media = try await X.API(over: wire.client).media.upload.get(.init(mediaId: "77", command: "STATUS")).body.data
@@ -70,7 +68,7 @@
             #expect(wire.request?.target.reference == "/2/media/upload?media_id=77&command=STATUS")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `the account's posts are listed with their attachments and without replies`() async throws {
             let wire = Wire(#"{"data":[{"id":"88","text":"a","attachments":{"media_keys":["7_77"]}}],"meta":{"next_token":"n"}}"#)
             let page = try await X.API(over: wire.client).users.tweets
@@ -82,7 +80,7 @@
             #expect(wire.request?.target.reference == "/2/users/7/tweets?max_results=100&exclude=replies,retweets&post.fields=attachments")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a refusal keeps what the service says of it`() async {
             let wire = Wire(#"{"title":"Invalid Request","detail":"Your media IDs are invalid."}"#, status: 400)
 
@@ -93,7 +91,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a refusal with a code and a message keeps the message`() async {
             let wire = Wire(#"{"code":88,"message":"Rate limit exceeded"}"#, status: 429)
 
